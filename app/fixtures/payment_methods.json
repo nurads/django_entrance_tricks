@@ -1,0 +1,32 @@
+[
+    {
+        "model": "app.paymentmethod",
+        "pk": 1,
+        "fields": {
+            "bank_name": "Kazakhstan National Bank",
+            "account_name": "Django Entrance Tricks",
+            "account_number": "KZ123456789012345678",
+            "is_active": true
+        }
+    },
+    {
+        "model": "app.paymentmethod",
+        "pk": 2,
+        "fields": {
+            "bank_name": "Halyk Bank",
+            "account_name": "Django Entrance Tricks",
+            "account_number": "KZ987654321098765432",
+            "is_active": true
+        }
+    },
+    {
+        "model": "app.paymentmethod",
+        "pk": 3,
+        "fields": {
+            "bank_name": "Kaspi Bank",
+            "account_name": "Django Entrance Tricks",
+            "account_number": "KZ555566667777888899",
+            "is_active": true
+        }
+    }
+]

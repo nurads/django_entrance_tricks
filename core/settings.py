@@ -1,35 +1,40 @@
 from pathlib import Path
 import os
 from dotenv import load_dotenv
+from urllib.parse import urlparse, parse_qs
 from datetime import timedelta
+from django.core.management.utils import get_random_secret_key
 
-load_dotenv("config/app.env")
-load_dotenv("config/.env")
-env = os.getenv
+load_dotenv(".env", override=True)
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = env("SECRET_KEY")
-DEBUG = env("DEBUG", False) == "True"
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", get_random_secret_key())
+DEBUG = os.getenv("DJANGO_DEBUG", False) == "True"
 
-ALLOWED_HOSTS = [
-    "localhost",
-]
-
+ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost").split(",")
 
 # Application definition
 
-CORS_ALLOWED_ORIGINS = ["http://localhost:3000"]
+CORS_ALLOWED_ORIGINS = os.getenv(
+    "DJANGO_CORS_ALLOWED_ORIGINS", "http://localhost:3000"
+).split(",")
 
 AUTH_USER_MODEL = "account.User"
+
 INSTALLED_APPS = [
-    "daphne",
+     "admin_interface",
+    "colorfield",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "drf_spectacular",
+    "drf_spectacular_sidecar",
     "auth",
+    "app",
 ]
 
 MIDDLEWARE = [
@@ -47,7 +52,7 @@ ROOT_URLCONF = "core.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -67,16 +72,18 @@ ASGI_APPLICATION = "core.asgi.app"
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
+postgres_url = urlparse(os.getenv("DJANGO_POSTGRES_URL", None))
+
 DATABASES = {
     "dev": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": env("POSTGRES_DB", "dev"),
-        "USER": env("POSTGRES_USER", "dev"),
-        "PASSWORD": env("POSTGRES_PASSWORD", "developer@123"),
-        "HOST": env("POSTGRES_HOST", "localhost"),
-        "PORT": env("POSTGRES_PORT", "5432"),
+        "NAME": postgres_url.path[1:],
+        "USER": postgres_url.username,
+        "PASSWORD": postgres_url.password,
+        "HOST": postgres_url.hostname,
+        "PORT": postgres_url.port,
         "CONN_MAX_AGE": None,
-        "OPTIONS": {"sslmode": env("POSTGRES_SSL_MODE")},
+        "OPTIONS": parse_qs(postgres_url.query),
     },
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -116,10 +123,8 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.1/howto/static-files/
-
-STATIC_URL = "static/"
+STATIC_URL = os.getenv("DJANGO_STATIC_URL", "static/")
+STATIC_ROOT = os.getenv("DJANGO_STATIC_ROOT", "medias")
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
@@ -138,15 +143,15 @@ REST_FRAMEWORK = {
 
 EMAIL_USE_SSL = True
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = env("EMAIL_HOST")
-EMAIL_PORT = env("EMAIL_PORT")
-EMAIL_HOST_USER = env("EMAIL_HOST_USER")
-EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
+EMAIL_HOST = os.getenv("DJANGO_EMAIL_HOST")
+EMAIL_PORT = os.getenv("DJANGO_EMAIL_PORT")
+EMAIL_HOST_USER = os.getenv("DJANGO_EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.getenv("DJANGO_EMAIL_HOST_PASSWORD")
 
 ADMIN = ("Murad", "nuradhussen082@gmail.com")
 
-CELERY_BROKER_URL = f"redis://{env('REDIS_USERNAME','default')}:{env('REDIS_PASSWORD','')}@{env('REDIS_HOST','localhost')}:{env('REDIS_PORT',6379)}"
-CELERY_BACKEND_URL = f"redis://{env('REDIS_USERNAME','default')}:{env('REDIS_PASSWORD','')}@{env('REDIS_HOST','localhost')}:{env('REDIS_PORT',6379)}"
+CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
+CELERY_BACKEND_URL = os.getenv("CELERY_BACKEND_URL", "redis://localhost:6379/0")
 
 
 SIMPLE_JWT = {
@@ -171,3 +176,20 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
     "REDOC_DIST": "SIDECAR",
 }
+
+
+AUTHENTICATION_BACKENDS = [
+    "auth.backends.PhoneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+# Admin Interface Settings
+ADMIN_INTERFACE = {
+    'SHOW_TOTAL_RESULTS_COUNT': True,
+    'SHOW_FULL_RESULT_COUNT': True,
+    'SHOW_RELATED_OBJECT_BADGES': True,
+}
+
+# Media files configuration
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'

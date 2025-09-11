@@ -1,0 +1,42 @@
+[
+    {
+        "model": "app.grade",
+        "pk": 1,
+        "fields": {
+            "name": "Grade 9",
+            "is_active": true
+        }
+    },
+    {
+        "model": "app.grade",
+        "pk": 2,
+        "fields": {
+            "name": "Grade 10",
+            "is_active": true
+        }
+    },
+    {
+        "model": "app.grade",
+        "pk": 3,
+        "fields": {
+            "name": "Grade 11",
+            "is_active": true
+        }
+    },
+    {
+        "model": "app.grade",
+        "pk": 4,
+        "fields": {
+            "name": "Grade 12",
+            "is_active": true
+        }
+    },
+    {
+        "model": "app.grade",
+        "pk": 5,
+        "fields": {
+            "name": "University Prep",
+            "is_active": true
+        }
+    }
+]

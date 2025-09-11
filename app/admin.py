@@ -1,0 +1,211 @@
+from django.contrib import admin
+from django.utils.html import format_html
+from django.urls import reverse
+from django.utils.safestring import mark_safe
+from django.contrib import messages
+from django.db.models import Count
+from .models import (
+    Grade, Subject, Exam, Question, Choice, Note, Chapter, 
+    Video, News, Package, PaymentMethod, Payment
+)
+
+
+class ChoiceInline(admin.TabularInline):
+    model = Choice
+    extra = 4
+    fields = ('content', 'is_correct')
+
+
+@admin.register(Grade)
+class GradeAdmin(admin.ModelAdmin):
+    list_display = ('name', 'is_active', 'subjects_count')
+    list_filter = ('is_active',)
+    search_fields = ('name',)
+    list_editable = ('is_active',)
+    actions = ['activate_grades', 'deactivate_grades']
+    
+    def subjects_count(self, obj):
+        return obj.subjects.count()
+    subjects_count.short_description = 'Subjects Count'
+    
+    def activate_grades(self, request, queryset):
+        updated = queryset.update(is_active=True)
+        self.message_user(request, f'{updated} grades were successfully activated.')
+    activate_grades.short_description = "Activate selected grades"
+    
+    def deactivate_grades(self, request, queryset):
+        updated = queryset.update(is_active=False)
+        self.message_user(request, f'{updated} grades were successfully deactivated.')
+    deactivate_grades.short_description = "Deactivate selected grades"
+
+
+@admin.register(Subject)
+class SubjectAdmin(admin.ModelAdmin):
+    list_display = ('name', 'grade', 'is_active', 'exams_count', 'chapters_count', 'videos_count')
+    list_filter = ('is_active', 'grade')
+    search_fields = ('name', 'description')
+    list_editable = ('is_active',)
+    filter_horizontal = ('devices',)
+    
+    def exams_count(self, obj):
+        return obj.exams.count()
+    exams_count.short_description = 'Exams Count'
+    
+    def chapters_count(self, obj):
+        return obj.chapters.count()
+    chapters_count.short_description = 'Chapters Count'
+    
+    def videos_count(self, obj):
+        return obj.videos.count()
+    videos_count.short_description = 'Videos Count'
+
+
+@admin.register(Exam)
+class ExamAdmin(admin.ModelAdmin):
+    list_display = ('name', 'subject', 'date', 'exam_type', 'is_active', 'questions_count')
+    list_filter = ('is_active', 'exam_type', 'date', 'subject__grade')
+    search_fields = ('name', 'subject__name')
+    list_editable = ('is_active',)
+    date_hierarchy = 'date'
+    filter_horizontal = ('devices',)
+    
+    def questions_count(self, obj):
+        return obj.questions.count()
+    questions_count.short_description = 'Questions Count'
+
+
+@admin.register(Question)
+class QuestionAdmin(admin.ModelAdmin):
+    list_display = ('content_preview', 'exam', 'is_active', 'choices_count', 'correct_choices_count')
+    list_filter = ('is_active', 'exam__subject', 'exam__exam_type')
+    search_fields = ('content', 'exam__name')
+    list_editable = ('is_active',)
+    inlines = [ChoiceInline]
+    
+    def content_preview(self, obj):
+        return obj.content[:100] + '...' if len(obj.content) > 100 else obj.content
+    content_preview.short_description = 'Content Preview'
+    
+    def choices_count(self, obj):
+        return obj.choices.count()
+    choices_count.short_description = 'Choices Count'
+    
+    def correct_choices_count(self, obj):
+        return obj.choices.filter(is_correct=True).count()
+    correct_choices_count.short_description = 'Correct Choices'
+
+
+@admin.register(Choice)
+class ChoiceAdmin(admin.ModelAdmin):
+    list_display = ('content', 'question_preview', 'is_correct')
+    list_filter = ('is_correct', 'question__exam__subject')
+    search_fields = ('content', 'question__content')
+    list_editable = ('is_correct',)
+    
+    def question_preview(self, obj):
+        return obj.question.content[:50] + '...' if len(obj.question.content) > 50 else obj.question.content
+    question_preview.short_description = 'Question Preview'
+
+
+@admin.register(Note)
+class NoteAdmin(admin.ModelAdmin):
+    list_display = ('title', 'created_at', 'updated_at')
+    list_filter = ('created_at', 'updated_at')
+    search_fields = ('title', 'content')
+    readonly_fields = ('created_at', 'updated_at')
+    date_hierarchy = 'created_at'
+
+
+@admin.register(Chapter)
+class ChapterAdmin(admin.ModelAdmin):
+    list_display = ('title', 'subject', 'is_active')
+    list_filter = ('is_active', 'subject__grade')
+    search_fields = ('title', 'description', 'subject__name')
+    list_editable = ('is_active',)
+
+
+@admin.register(Video)
+class VideoAdmin(admin.ModelAdmin):
+    list_display = ('title', 'subject', 'is_active', 'file_preview')
+    list_filter = ('is_active', 'subject__grade')
+    search_fields = ('title', 'subject__name')
+    list_editable = ('is_active',)
+    
+    def file_preview(self, obj):
+        if obj.file:
+            return format_html('<a href="{}" target="_blank">View File</a>', obj.file.url)
+        return 'No file'
+    file_preview.short_description = 'File'
+
+
+@admin.register(News)
+class NewsAdmin(admin.ModelAdmin):
+    list_display = ('title', 'is_active', 'created_at')
+    list_filter = ('is_active', 'created_at')
+    search_fields = ('title', 'content')
+    list_editable = ('is_active',)
+    readonly_fields = ('created_at',)
+    date_hierarchy = 'created_at'
+
+
+@admin.register(Package)
+class PackageAdmin(admin.ModelAdmin):
+    list_display = ('name', 'price', 'duration_days', 'is_active', 'exams_count', 'subjects_count', 'users_count')
+    list_filter = ('is_active', 'duration_days')
+    search_fields = ('name', 'description')
+    list_editable = ('is_active', 'price')
+    filter_horizontal = ('exams', 'subjects', 'users')
+    
+    def exams_count(self, obj):
+        return obj.exams.count()
+    exams_count.short_description = 'Exams Count'
+    
+    def subjects_count(self, obj):
+        return obj.subjects.count()
+    subjects_count.short_description = 'Subjects Count'
+    
+    def users_count(self, obj):
+        return obj.users.count()
+    users_count.short_description = 'Users Count'
+
+
+@admin.register(PaymentMethod)
+class PaymentMethodAdmin(admin.ModelAdmin):
+    list_display = ('bank_name', 'account_name', 'account_number', 'is_active', 'image_preview')
+    list_filter = ('is_active', 'bank_name')
+    search_fields = ('bank_name', 'account_name', 'account_number')
+    list_editable = ('is_active',)
+    
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html('<img src="{}" width="50" height="30" />', obj.image.url)
+        return 'No image'
+    image_preview.short_description = 'Image Preview'
+
+
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+    list_display = ('user_phone', 'package', 'amount', 'method', 'successful', 'timestamp')
+    list_filter = ('successful', 'timestamp', 'method__bank_name')
+    search_fields = ('user__phone_number', 'package__name', 'method__bank_name')
+    readonly_fields = ('timestamp',)
+    date_hierarchy = 'timestamp'
+    actions = ['mark_payments_successful', 'mark_payments_failed']
+    
+    def user_phone(self, obj):
+        return obj.user.phone_number
+    user_phone.short_description = 'User Phone'
+    user_phone.admin_order_field = 'user__phone_number'
+    
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('user', 'package', 'method')
+    
+    def mark_payments_successful(self, request, queryset):
+        updated = queryset.update(successful=True)
+        self.message_user(request, f'{updated} payments were marked as successful.')
+    mark_payments_successful.short_description = "Mark selected payments as successful"
+    
+    def mark_payments_failed(self, request, queryset):
+        updated = queryset.update(successful=False)
+        self.message_user(request, f'{updated} payments were marked as failed.')
+    mark_payments_failed.short_description = "Mark selected payments as failed"
