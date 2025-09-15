@@ -12,7 +12,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", get_random_secret_key())
 DEBUG = os.getenv("DJANGO_DEBUG", False) == "True"
 
-ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost").split(",")
+# ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost").split(",")
+
+ALLOWED_HOSTS = ["*"]
 
 # Application definition
 
@@ -23,7 +25,7 @@ CORS_ALLOWED_ORIGINS = os.getenv(
 AUTH_USER_MODEL = "account.User"
 
 INSTALLED_APPS = [
-     "admin_interface",
+    "admin_interface",
     "colorfield",
     "django.contrib.admin",
     "django.contrib.auth",
@@ -31,6 +33,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
     "drf_spectacular",
     "drf_spectacular_sidecar",
     "auth",

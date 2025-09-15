@@ -304,8 +304,9 @@ class Command(BaseCommand):
             chapter_count = random.randint(5, 8)
             for i in range(chapter_count):
                 Chapter.objects.create(
-                    title=random.choice(chapter_templates).format(subject=subject.name),
+                    name=random.choice(chapter_templates).format(subject=subject.name),
                     description=f"This chapter covers important concepts in {subject.name}.",
+                    chapter_number=i+1,
                     subject=subject,
                     is_active=True
                 )

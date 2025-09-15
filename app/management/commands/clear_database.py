@@ -69,9 +69,6 @@ class Command(BaseCommand):
             deleted_counts['Devices'] = Device.objects.count()
             Device.objects.all().delete()
             
-            deleted_counts['Users'] = User.objects.count()
-            User.objects.all().delete()
-            
             deleted_counts['Payment Methods'] = PaymentMethod.objects.count()
             PaymentMethod.objects.all().delete()
             

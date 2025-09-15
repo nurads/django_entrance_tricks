@@ -1,5 +1,5 @@
 from rest_framework.routers import DefaultRouter
-from .views import PackageViewset, GradeViewset, SubjectViewset, ExamViewset, QuestionViewset
+from .views import PackageViewset, GradeViewset, SubjectViewset, ExamViewset, QuestionViewset, PaymentMethodViewset, PaymentViewset, NewsViewset
 
 router = DefaultRouter()
 
@@ -8,5 +8,8 @@ router.register(r"grades", GradeViewset, basename="grade")
 router.register(r"subjects", SubjectViewset, basename="subject")
 router.register(r"exams", ExamViewset, basename="exam")
 router.register(r"questions", QuestionViewset, basename="question")
+router.register(r"payment-methods", PaymentMethodViewset, basename="payment-method")
+router.register(r"payments", PaymentViewset, basename="payment")
+router.register(r"news", NewsViewset, basename="news")
 urlpatterns = router.urls
 urlpatterns += []

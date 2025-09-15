@@ -118,9 +118,9 @@ class NoteAdmin(admin.ModelAdmin):
 
 @admin.register(Chapter)
 class ChapterAdmin(admin.ModelAdmin):
-    list_display = ('title', 'subject', 'is_active')
+    list_display = ('name', 'subject', 'is_active')
     list_filter = ('is_active', 'subject__grade')
-    search_fields = ('title', 'description', 'subject__name')
+    search_fields = ('name', 'description', 'subject__name')
     list_editable = ('is_active',)
 
 

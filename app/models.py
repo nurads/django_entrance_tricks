@@ -5,6 +5,7 @@ from django.db import models
 class Grade(models.Model):
     name = models.CharField(max_length=255)
     is_active = models.BooleanField(default=True)
+    users = models.ManyToManyField("account.User", related_name="grades", blank=True)
 
     def __str__(self):
 
@@ -33,7 +34,13 @@ class Exam(models.Model):
     date = models.DateField()
     exam_type = models.CharField(max_length=255)
     is_active = models.BooleanField(default=True)
+    total_questions = models.IntegerField(default=0)
     devices = models.ManyToManyField("account.Device", related_name="exams", blank=True)
+    
+    given_time_in_minutes = models.IntegerField(default=60,help_text="Duration in minutes")
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.name
@@ -71,15 +78,23 @@ class Note(models.Model):
 
 
 class Chapter(models.Model):
-    title = models.CharField(max_length=255)
+    name = models.CharField(max_length=255)
+    chapter_number = models.IntegerField(default=1)
     description = models.TextField()
     subject = models.ForeignKey(
         Subject, on_delete=models.CASCADE, related_name="chapters"
     )
     is_active = models.BooleanField(default=True)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return self.title
+        return self.name
+    
+    class Meta:
+        ordering = ["chapter_number"]
+        unique_together = ["subject", "chapter_number"]
 
 
 class Video(models.Model):
@@ -87,6 +102,9 @@ class Video(models.Model):
     file = models.FileField(upload_to="videos/")
     subject = models.ForeignKey(
         Subject, on_delete=models.CASCADE, related_name="videos"
+    )
+    chapter = models.ForeignKey(
+        Chapter, on_delete=models.CASCADE, related_name="videos",null=True, blank=True
     )
     is_active = models.BooleanField(default=True)
 
@@ -96,8 +114,10 @@ class Video(models.Model):
 
 class News(models.Model):
     title = models.CharField(max_length=255)
+    cover_image = models.ImageField(upload_to="news/",blank=True,null=True)
     content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
+    category = models.CharField(max_length=255,default="general")
     is_active = models.BooleanField(default=True)
 
     def __str__(self):
@@ -140,9 +160,11 @@ class Payment(models.Model):
     method = models.ForeignKey(
         PaymentMethod, on_delete=models.CASCADE, related_name="payments"
     )
+    receipt = models.ImageField(upload_to="payments/", blank=True, null=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     timestamp = models.DateTimeField(auto_now_add=True)
     successful = models.BooleanField(default=False)
 
     def __str__(self):
         return f"Payment of {self.amount} by {self.user}"
+

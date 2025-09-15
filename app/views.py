@@ -1,13 +1,16 @@
 from rest_framework import viewsets    
 from rest_framework.decorators import action
-from .models import Package, Grade, Subject, Exam,Question
+from .models import Package, Grade, Subject, Exam,Question, PaymentMethod, Payment, News
 from .serializers import (
     PackageSerializer,
     GradeSerializer,
     SubjectSerializer,
     ExamSerializer,
     QuestionSerializer,
-    FullExamSerializer
+    FullExamSerializer,
+    PaymentMethodSerializer,
+    PaymentSerializer,
+    NewsSerializer
 )
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema, OpenApiParameter
@@ -55,8 +58,8 @@ class SubjectViewset(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         grade_id = self.request.query_params.get("grade")
-        if grade_id:
-            return Subject.objects.filter(grade_id=grade_id, is_active=True)
+        # if grade_id:
+        #     return Subject.objects.filter(grade_id=grade_id, is_active=True)
         return Subject.objects.filter(is_active=True)
 
 
@@ -119,3 +122,42 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
     )
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
+
+
+class PaymentMethodViewset(viewsets.ReadOnlyModelViewSet):
+    queryset = PaymentMethod.objects.filter(is_active=True)
+    serializer_class = PaymentMethodSerializer
+    filterset_fields = ["is_active"]
+    search_fields = ["bank_name", "account_name"]
+    ordering_fields = ["bank_name"]
+    ordering = ["bank_name"]
+    pagination_class = None  # Disable pagination for simplicity
+    
+    
+class PaymentViewset(viewsets.ModelViewSet):
+    queryset = Payment.objects.all()
+    serializer_class = PaymentSerializer
+    filterset_fields = ["package", "user", "method"]
+    search_fields = ["package__name", "user__name", "method__name"]
+    ordering_fields = ["timestamp"]
+    ordering = ["-timestamp"]
+    pagination_class = None  # Disable pagination for simplicity
+    
+    
+    def get_queryset(self):
+        user = self.request.user
+        device_id = self.request.query_params.get("device")
+        if not device_id:
+            return Payment.objects.none()
+        return Payment.objects.filter(user=user, package__devices__device_id=device_id)
+
+
+
+class NewsViewset(viewsets.mixins.ListModelMixin, viewsets.GenericViewSet):
+    queryset = News.objects.filter(is_active=True)
+    serializer_class = NewsSerializer
+    filterset_fields = ["category", "is_active"]
+    search_fields = ["title", "content"]
+    ordering_fields = ["created_at"]
+    ordering = ["-created_at"]
+    pagination_class = None  # Disable pagination for simplicity

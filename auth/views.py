@@ -10,6 +10,7 @@ from .serializers import (
 from .models import Device
 
 from rest_framework.decorators import action
+from rest_framework.permissions import IsAuthenticated
 
 
 # Create your views here.
@@ -49,6 +50,7 @@ class AuthViewset(viewsets.GenericViewSet):
         detail=False,
         methods=["get"],
         url_path="me",
+        permission_classes=[IsAuthenticated],
         serializer_class=UserSerializer,  # Assuming you have a UserSerializer defined
     )
     def me(
@@ -56,6 +58,19 @@ class AuthViewset(viewsets.GenericViewSet):
         request,
     ):
         serializer = self.get_serializer(request.user)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+    @action(
+        detail=False,
+        methods=["patch"],
+        url_path="me/update",
+        serializer_class=UserSerializer,
+        permission_classes=[IsAuthenticated],
+    )
+    def update_profile(self, request, *args, **kwargs):
+        serializer = self.get_serializer(request.user, data=request.data,partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 

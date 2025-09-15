@@ -69,10 +69,14 @@ class User(AbstractUser):
     last_name = models.CharField(max_length=255, blank=True, null=True)
     USERNAME_FIELD = "phone_number"
     username = None
+    is_phone_verified = models.BooleanField(default=False)
 
     objects = UserManager()
 
     REQUIRED_FIELDS = ["first_name"]
+    
+    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
 
 
 class Device(models.Model):
