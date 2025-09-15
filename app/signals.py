@@ -1,8 +1,7 @@
-from django.db.models.signals import post_save, m2m_changed
-from django.dispatch import receiver
-from django.dispatch import Signal
-from .models import Package
+from django.db.models.signals import m2m_changed, post_save
+from django.dispatch import Signal, receiver
 
+from .models import Package
 
 payment_successful = Signal(providing_args=["user", "package", "amount", "payment"])
 

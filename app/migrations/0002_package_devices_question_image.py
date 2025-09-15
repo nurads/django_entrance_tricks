@@ -6,19 +6,21 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('account', '0003_delete_grade_alter_user_last_name'),
-        ('app', '0001_initial'),
+        ("account", "0003_delete_grade_alter_user_last_name"),
+        ("app", "0001_initial"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='package',
-            name='devices',
-            field=models.ManyToManyField(blank=True, related_name='packages', to='account.device'),
+            model_name="package",
+            name="devices",
+            field=models.ManyToManyField(
+                blank=True, related_name="packages", to="account.device"
+            ),
         ),
         migrations.AddField(
-            model_name='question',
-            name='image',
-            field=models.ImageField(blank=True, null=True, upload_to='questions/'),
+            model_name="question",
+            name="image",
+            field=models.ImageField(blank=True, null=True, upload_to="questions/"),
         ),
     ]

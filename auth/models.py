@@ -1,7 +1,7 @@
-from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
-from django.utils.translation import gettext_lazy as _
 from django.core.validators import FileExtensionValidator, RegexValidator
+from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class UserManager(BaseUserManager):
@@ -37,7 +37,14 @@ class UserManager(BaseUserManager):
         user.save()
 
     def create_superuser(self, phone_number, first_name, password, last_name=None):
-        return self.create_user(phone_number, first_name, password, last_name,is_superuser=True,is_staff=True)
+        return self.create_user(
+            phone_number,
+            first_name,
+            password,
+            last_name,
+            is_superuser=True,
+            is_staff=True,
+        )
 
 
 class User(AbstractUser):
@@ -74,7 +81,7 @@ class User(AbstractUser):
     objects = UserManager()
 
     REQUIRED_FIELDS = ["first_name"]
-    
+
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

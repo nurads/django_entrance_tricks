@@ -36,9 +36,11 @@ class Exam(models.Model):
     is_active = models.BooleanField(default=True)
     total_questions = models.IntegerField(default=0)
     devices = models.ManyToManyField("account.Device", related_name="exams", blank=True)
-    
-    given_time_in_minutes = models.IntegerField(default=60,help_text="Duration in minutes")
-    
+
+    given_time_in_minutes = models.IntegerField(
+        default=60, help_text="Duration in minutes"
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -85,13 +87,13 @@ class Chapter(models.Model):
         Subject, on_delete=models.CASCADE, related_name="chapters"
     )
     is_active = models.BooleanField(default=True)
-    
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.name
-    
+
     class Meta:
         ordering = ["chapter_number"]
         unique_together = ["subject", "chapter_number"]
@@ -104,7 +106,7 @@ class Video(models.Model):
         Subject, on_delete=models.CASCADE, related_name="videos"
     )
     chapter = models.ForeignKey(
-        Chapter, on_delete=models.CASCADE, related_name="videos",null=True, blank=True
+        Chapter, on_delete=models.CASCADE, related_name="videos", null=True, blank=True
     )
     is_active = models.BooleanField(default=True)
 
@@ -114,10 +116,10 @@ class Video(models.Model):
 
 class News(models.Model):
     title = models.CharField(max_length=255)
-    cover_image = models.ImageField(upload_to="news/",blank=True,null=True)
+    cover_image = models.ImageField(upload_to="news/", blank=True, null=True)
     content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
-    category = models.CharField(max_length=255,default="general")
+    category = models.CharField(max_length=255, default="general")
     is_active = models.BooleanField(default=True)
 
     def __str__(self):
@@ -132,7 +134,9 @@ class Package(models.Model):
     exams = models.ManyToManyField(Exam, related_name="packages", blank=True)
     subjects = models.ManyToManyField(Subject, related_name="packages", blank=True)
     users = models.ManyToManyField("account.User", related_name="packages", blank=True)
-    devices = models.ManyToManyField("account.Device", related_name="packages", blank=True)
+    devices = models.ManyToManyField(
+        "account.Device", related_name="packages", blank=True
+    )
     is_active = models.BooleanField(default=True)
 
     def __str__(self):
@@ -167,4 +171,3 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"Payment of {self.amount} by {self.user}"
-

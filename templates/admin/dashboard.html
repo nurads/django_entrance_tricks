@@ -13,39 +13,39 @@
 {% block content %}
 <div class="dashboard">
     <h1>{{ title }}</h1>
-    
+
     <div class="dashboard-stats">
         <div class="stat-card">
             <h3>Users</h3>
             <div class="stat-number">{{ total_users }}</div>
             <div class="stat-detail">Active: {{ active_users }}</div>
         </div>
-        
+
         <div class="stat-card">
             <h3>Exams</h3>
             <div class="stat-number">{{ total_exams }}</div>
             <div class="stat-detail">Active: {{ active_exams }}</div>
         </div>
-        
+
         <div class="stat-card">
             <h3>Questions</h3>
             <div class="stat-number">{{ total_questions }}</div>
         </div>
-        
+
         <div class="stat-card">
             <h3>Payments</h3>
             <div class="stat-number">{{ total_payments }}</div>
             <div class="stat-detail">Successful: {{ successful_payments }}</div>
             <div class="stat-detail">This week: {{ recent_payments }}</div>
         </div>
-        
+
         <div class="stat-card">
             <h3>Packages</h3>
             <div class="stat-number">{{ total_packages }}</div>
             <div class="stat-detail">Active: {{ active_packages }}</div>
         </div>
     </div>
-    
+
     <div class="dashboard-actions">
         <h2>Quick Actions</h2>
         <div class="action-buttons">

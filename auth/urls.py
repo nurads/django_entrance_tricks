@@ -1,8 +1,9 @@
-from django.urls import path
 from channels.routing import URLRouter
+from django.urls import path
 from rest_framework.routers import DefaultRouter
-from .views import AuthViewset, DeviceViewset
+
 from .consumers import *
+from .views import AuthViewset, DeviceViewset
 
 router = DefaultRouter()
 # Register Viewsets here

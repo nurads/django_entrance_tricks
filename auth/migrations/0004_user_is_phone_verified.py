@@ -6,13 +6,13 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('account', '0003_delete_grade_alter_user_last_name'),
+        ("account", "0003_delete_grade_alter_user_last_name"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='user',
-            name='is_phone_verified',
+            model_name="user",
+            name="is_phone_verified",
             field=models.BooleanField(default=False),
         ),
     ]

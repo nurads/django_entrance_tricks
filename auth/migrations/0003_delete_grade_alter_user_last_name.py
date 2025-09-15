@@ -6,16 +6,16 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('account', '0002_grade_alter_user_managers_remove_user_username_and_more'),
+        ("account", "0002_grade_alter_user_managers_remove_user_username_and_more"),
     ]
 
     operations = [
         migrations.DeleteModel(
-            name='Grade',
+            name="Grade",
         ),
         migrations.AlterField(
-            model_name='user',
-            name='last_name',
+            model_name="user",
+            name="last_name",
             field=models.CharField(blank=True, max_length=255, null=True),
         ),
     ]

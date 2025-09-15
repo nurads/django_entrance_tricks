@@ -1,9 +1,10 @@
-from pathlib import Path
 import os
-from dotenv import load_dotenv
-from urllib.parse import urlparse, parse_qs
 from datetime import timedelta
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
 from django.core.management.utils import get_random_secret_key
+from dotenv import load_dotenv
 
 load_dotenv(".env", override=True)
 
@@ -188,11 +189,11 @@ AUTHENTICATION_BACKENDS = [
 
 # Admin Interface Settings
 ADMIN_INTERFACE = {
-    'SHOW_TOTAL_RESULTS_COUNT': True,
-    'SHOW_FULL_RESULT_COUNT': True,
-    'SHOW_RELATED_OBJECT_BADGES': True,
+    "SHOW_TOTAL_RESULTS_COUNT": True,
+    "SHOW_FULL_RESULT_COUNT": True,
+    "SHOW_RELATED_OBJECT_BADGES": True,
 }
 
 # Media files configuration
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"

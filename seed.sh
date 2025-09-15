@@ -59,7 +59,7 @@ case "$1" in
         python manage.py quick_seed
         print_color $GREEN "Minimal test data created successfully!"
         ;;
-    
+
     "full")
         print_color $YELLOW "Creating comprehensive test data..."
         activate_venv
@@ -67,14 +67,14 @@ case "$1" in
         python manage.py seed_database "$@"
         print_color $GREEN "Comprehensive test data created successfully!"
         ;;
-    
+
     "clear")
         print_color $RED "Clearing all data from database..."
         activate_venv
         python manage.py clear_database --confirm
         print_color $GREEN "Database cleared successfully!"
         ;;
-    
+
     "reset")
         print_color $YELLOW "Resetting database with minimal test data..."
         activate_venv
@@ -82,7 +82,7 @@ case "$1" in
         python manage.py quick_seed
         print_color $GREEN "Database reset with minimal test data!"
         ;;
-    
+
     "reset-full")
         print_color $YELLOW "Resetting database with comprehensive test data..."
         activate_venv
@@ -91,11 +91,11 @@ case "$1" in
         python manage.py seed_database "$@"
         print_color $GREEN "Database reset with comprehensive test data!"
         ;;
-    
+
     "help"|"-h"|"--help"|"")
         show_help
         ;;
-    
+
     *)
         print_color $RED "Unknown command: $1"
         echo ""

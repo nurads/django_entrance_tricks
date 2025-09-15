@@ -6,17 +6,17 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('app', '0006_exam_created_at_exam_updated_at'),
+        ("app", "0006_exam_created_at_exam_updated_at"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='exam',
-            name='duration',
+            model_name="exam",
+            name="duration",
         ),
         migrations.AddField(
-            model_name='exam',
-            name='given_time_in_minutes',
-            field=models.IntegerField(default=60, help_text='Duration in minutes'),
+            model_name="exam",
+            name="given_time_in_minutes",
+            field=models.IntegerField(default=60, help_text="Duration in minutes"),
         ),
     ]

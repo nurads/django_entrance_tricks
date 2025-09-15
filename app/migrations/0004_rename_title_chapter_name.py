@@ -6,13 +6,13 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('app', '0003_alter_chapter_options_chapter_chapter_number_and_more'),
+        ("app", "0003_alter_chapter_options_chapter_chapter_number_and_more"),
     ]
 
     operations = [
         migrations.RenameField(
-            model_name='chapter',
-            old_name='title',
-            new_name='name',
+            model_name="chapter",
+            old_name="title",
+            new_name="name",
         ),
     ]

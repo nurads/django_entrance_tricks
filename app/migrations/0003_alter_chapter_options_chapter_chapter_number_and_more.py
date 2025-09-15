@@ -9,64 +9,76 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('app', '0002_package_devices_question_image'),
+        ("app", "0002_package_devices_question_image"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='chapter',
-            options={'ordering': ['chapter_number']},
+            name="chapter",
+            options={"ordering": ["chapter_number"]},
         ),
         migrations.AddField(
-            model_name='chapter',
-            name='chapter_number',
+            model_name="chapter",
+            name="chapter_number",
             field=models.IntegerField(default=1),
         ),
         migrations.AddField(
-            model_name='chapter',
-            name='created_at',
-            field=models.DateTimeField(auto_now_add=True, default=django.utils.timezone.now),
+            model_name="chapter",
+            name="created_at",
+            field=models.DateTimeField(
+                auto_now_add=True, default=django.utils.timezone.now
+            ),
             preserve_default=False,
         ),
         migrations.AddField(
-            model_name='chapter',
-            name='updated_at',
+            model_name="chapter",
+            name="updated_at",
             field=models.DateTimeField(auto_now=True),
         ),
         migrations.AddField(
-            model_name='grade',
-            name='users',
-            field=models.ManyToManyField(blank=True, related_name='grades', to=settings.AUTH_USER_MODEL),
+            model_name="grade",
+            name="users",
+            field=models.ManyToManyField(
+                blank=True, related_name="grades", to=settings.AUTH_USER_MODEL
+            ),
         ),
         migrations.AddField(
-            model_name='payment',
-            name='receipt',
-            field=models.ImageField(blank=True, null=True, upload_to='payments/'),
+            model_name="payment",
+            name="receipt",
+            field=models.ImageField(blank=True, null=True, upload_to="payments/"),
         ),
         migrations.AddField(
-            model_name='subject',
-            name='created_at',
-            field=models.DateTimeField(auto_now_add=True, default=django.utils.timezone.now),
+            model_name="subject",
+            name="created_at",
+            field=models.DateTimeField(
+                auto_now_add=True, default=django.utils.timezone.now
+            ),
             preserve_default=False,
         ),
         migrations.AddField(
-            model_name='subject',
-            name='icon',
-            field=models.ImageField(blank=True, null=True, upload_to='subjects/'),
+            model_name="subject",
+            name="icon",
+            field=models.ImageField(blank=True, null=True, upload_to="subjects/"),
         ),
         migrations.AddField(
-            model_name='subject',
-            name='updated_at',
+            model_name="subject",
+            name="updated_at",
             field=models.DateTimeField(auto_now=True),
         ),
         migrations.AddField(
-            model_name='video',
-            name='chapter',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='videos', to='app.chapter'),
+            model_name="video",
+            name="chapter",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="videos",
+                to="app.chapter",
+            ),
         ),
         migrations.AlterUniqueTogether(
-            name='chapter',
-            unique_together={('subject', 'chapter_number')},
+            name="chapter",
+            unique_together={("subject", "chapter_number")},
         ),
     ]

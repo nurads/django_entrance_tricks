@@ -1,13 +1,26 @@
+from django.contrib.auth import authenticate, get_user_model
 from rest_framework import serializers
-from .models import Subject, Grade, Chapter, Package, Exam, Question, Choice, PaymentMethod, Payment, News
-from django.contrib.auth import get_user_model, authenticate
 from rest_framework.exceptions import ValidationError
+
+from .models import (
+    Chapter,
+    Choice,
+    Exam,
+    Grade,
+    News,
+    Package,
+    Payment,
+    PaymentMethod,
+    Question,
+    Subject,
+)
 
 
 class BasicChapterSerializer(serializers.ModelSerializer):
     class Meta:
         model = Chapter
-        fields = ["id", "chapter_number",'subject', "name", "description"]
+        fields = ["id", "chapter_number", "subject", "name", "description"]
+
 
 class ChoiceSerializer(serializers.ModelSerializer):
     class Meta:
@@ -27,14 +40,22 @@ class SubjectSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Subject
-        fields = ["id", "name",'description', "chapters",'created_at','updated_at','is_locked']
+        fields = [
+            "id",
+            "name",
+            "description",
+            "chapters",
+            "created_at",
+            "updated_at",
+            "is_locked",
+        ]
 
     def get_is_locked(self, obj):
         user = self.context.get("request").user
-        device_id=self.context.get("request").query_params.get("device")
+        device_id = self.context.get("request").query_params.get("device")
         if not device_id:
             return True
-        
+
         if user.is_anonymous:
             return True
         return not obj.devices.filter(device_id=device_id).exists()
@@ -43,7 +64,7 @@ class SubjectSerializer(serializers.ModelSerializer):
 class ChapterSerializer(serializers.ModelSerializer):
     class Meta:
         model = Chapter
-        fields = ["id", "title","chapter_number", "description",'subject']
+        fields = ["id", "title", "chapter_number", "description", "subject"]
 
 
 class PackageSerializer(serializers.ModelSerializer):
@@ -77,7 +98,18 @@ class ExamSerializer(serializers.ModelSerializer):
     class Meta:
         model = Exam
 
-        fields = ["id", "name", "subject", "date", "exam_type", "given_time_in_minutes", "total_questions", "created_at", "updated_at", "is_locked"]
+        fields = [
+            "id",
+            "name",
+            "subject",
+            "date",
+            "exam_type",
+            "given_time_in_minutes",
+            "total_questions",
+            "created_at",
+            "updated_at",
+            "is_locked",
+        ]
 
     def get_is_locked(self, obj):
         user = self.context.get("request").user
@@ -89,32 +121,58 @@ class ExamSerializer(serializers.ModelSerializer):
 
 class QuestionSerializer(serializers.ModelSerializer):
     choices = ChoiceSerializer(many=True, read_only=True)
+
     class Meta:
         model = Question
-        fields = ["id", "content", "exam",'choices','image']
-        
-        
+        fields = ["id", "content", "exam", "choices", "image"]
+
+
 class FullExamSerializer(serializers.ModelSerializer):
     questions = QuestionSerializer(many=True, read_only=True)
+
     class Meta:
         model = Exam
         fields = ["id", "name", "subject", "date", "exam_type", "questions"]
 
+
 class PaymentMethodSerializer(serializers.ModelSerializer):
     class Meta:
         model = PaymentMethod
-        fields = ["id", "bank_name", "account_name", "account_number", "is_active", "image"]
-        
-        
-        
+        fields = [
+            "id",
+            "bank_name",
+            "account_name",
+            "account_number",
+            "is_active",
+            "image",
+        ]
+
+
 class PaymentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Payment
-        fields = ["id", "amount", "timestamp", "successful", "package", "user", "method", "receipt"]
+        fields = [
+            "id",
+            "amount",
+            "timestamp",
+            "successful",
+            "package",
+            "user",
+            "method",
+            "receipt",
+        ]
         read_only_fields = ["timestamp", "successful"]
-        
-        
+
+
 class NewsSerializer(serializers.ModelSerializer):
     class Meta:
         model = News
-        fields = ["id", "title", "content", "category", "created_at", "is_active", "cover_image" ]
+        fields = [
+            "id",
+            "title",
+            "content",
+            "category",
+            "created_at",
+            "is_active",
+            "cover_image",
+        ]

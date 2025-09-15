@@ -1,5 +1,15 @@
 from rest_framework.routers import DefaultRouter
-from .views import PackageViewset, GradeViewset, SubjectViewset, ExamViewset, QuestionViewset, PaymentMethodViewset, PaymentViewset, NewsViewset
+
+from .views import (
+    ExamViewset,
+    GradeViewset,
+    NewsViewset,
+    PackageViewset,
+    PaymentMethodViewset,
+    PaymentViewset,
+    QuestionViewset,
+    SubjectViewset,
+)
 
 router = DefaultRouter()
 

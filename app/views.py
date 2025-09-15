@@ -1,19 +1,30 @@
-from rest_framework import viewsets    
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import viewsets
 from rest_framework.decorators import action
-from .models import Package, Grade, Subject, Exam,Question, PaymentMethod, Payment, News
+from rest_framework.response import Response
+
+from .models import (
+    Exam,
+    Grade,
+    News,
+    Package,
+    Payment,
+    PaymentMethod,
+    Question,
+    Subject,
+)
 from .serializers import (
-    PackageSerializer,
-    GradeSerializer,
-    SubjectSerializer,
     ExamSerializer,
-    QuestionSerializer,
     FullExamSerializer,
+    GradeSerializer,
+    NewsSerializer,
+    PackageSerializer,
     PaymentMethodSerializer,
     PaymentSerializer,
-    NewsSerializer
+    QuestionSerializer,
+    SubjectSerializer,
 )
-from rest_framework.response import Response
-from drf_spectacular.utils import extend_schema, OpenApiParameter
+
 # Create your views here.
 
 
@@ -25,15 +36,16 @@ class PackageViewset(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ["price", "duration_days"]
     ordering = ["-price"]
     pagination_class = None  # Disable pagination for simplicity
-    
+
     @extend_schema(
         summary="Get packages by device",
         description="Get packages by device",
         parameters=[
-            OpenApiParameter(name="device", description="Device ID", required=True, type=str),
-        ]
+            OpenApiParameter(
+                name="device", description="Device ID", required=True, type=str
+            ),
+        ],
     )
-    
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
@@ -71,26 +83,37 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ["date", "name"]
     ordering = ["-date"]
     pagination_class = None  # Disable pagination for simplicity
-    
+
     @extend_schema(
         summary="Get exams by device",
         description="Get exams by device",
         parameters=[
-            OpenApiParameter(name="device", description="Device ID", required=True, type=str),
-        ]
+            OpenApiParameter(
+                name="device", description="Device ID", required=True, type=str
+            ),
+        ],
     )
-    @action(detail=False, methods=["get"],url_path='by-device',serializer_class=FullExamSerializer)
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path="by-device",
+        serializer_class=FullExamSerializer,
+    )
     def get_exams_by_device(self, request, *args, **kwargs):
         device_id = request.query_params.get("device")
-        
+
         if device_id:
-            queryset = Exam.objects.filter(devices__device_id=device_id, is_active=True).prefetch_related("questions").prefetch_related("questions__choices")
-            
+            queryset = (
+                Exam.objects.filter(devices__device_id=device_id, is_active=True)
+                .prefetch_related("questions")
+                .prefetch_related("questions__choices")
+            )
+
         else:
             queryset = Exam.objects.none()
-        
+
         serializer = self.get_serializer(queryset, many=True)
-        
+
         return Response(serializer.data)
 
 
@@ -102,23 +125,28 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ["id"]
     ordering = ["id"]
     pagination_class = None  # Disable pagination for simplicity
-    
+
     def get_queryset(self):
         exam_id = self.request.query_params.get("exam")
         device_id = self.request.query_params.get("device")
         if not device_id:
             return Question.objects.none()
-        queryset = Question.objects.filter(exam__devices__device_id=device_id, is_active=True)
-        
+        queryset = Question.objects.filter(
+            exam__devices__device_id=device_id, is_active=True
+        )
+
         if exam_id:
             queryset = queryset.filter(exam_id=exam_id)
         return queryset
+
     @extend_schema(
         summary="Get questions by device",
         description="Get questions by device",
         parameters=[
-            OpenApiParameter(name="device", description="Device ID", required=True, type=str),
-        ]
+            OpenApiParameter(
+                name="device", description="Device ID", required=True, type=str
+            ),
+        ],
     )
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
@@ -132,8 +160,8 @@ class PaymentMethodViewset(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ["bank_name"]
     ordering = ["bank_name"]
     pagination_class = None  # Disable pagination for simplicity
-    
-    
+
+
 class PaymentViewset(viewsets.ModelViewSet):
     queryset = Payment.objects.all()
     serializer_class = PaymentSerializer
@@ -142,15 +170,13 @@ class PaymentViewset(viewsets.ModelViewSet):
     ordering_fields = ["timestamp"]
     ordering = ["-timestamp"]
     pagination_class = None  # Disable pagination for simplicity
-    
-    
+
     def get_queryset(self):
         user = self.request.user
         device_id = self.request.query_params.get("device")
         if not device_id:
             return Payment.objects.none()
         return Payment.objects.filter(user=user, package__devices__device_id=device_id)
-
 
 
 class NewsViewset(viewsets.mixins.ListModelMixin, viewsets.GenericViewSet):

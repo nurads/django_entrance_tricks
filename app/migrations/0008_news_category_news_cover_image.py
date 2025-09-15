@@ -6,18 +6,18 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('app', '0007_remove_exam_duration_exam_given_time_in_minutes'),
+        ("app", "0007_remove_exam_duration_exam_given_time_in_minutes"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='news',
-            name='category',
-            field=models.CharField(default='general', max_length=255),
+            model_name="news",
+            name="category",
+            field=models.CharField(default="general", max_length=255),
         ),
         migrations.AddField(
-            model_name='news',
-            name='cover_image',
-            field=models.ImageField(blank=True, null=True, upload_to='news/'),
+            model_name="news",
+            name="cover_image",
+            field=models.ImageField(blank=True, null=True, upload_to="news/"),
         ),
     ]

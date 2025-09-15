@@ -7,19 +7,21 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('app', '0005_exam_duration_exam_total_questions'),
+        ("app", "0005_exam_duration_exam_total_questions"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='exam',
-            name='created_at',
-            field=models.DateTimeField(auto_now_add=True, default=django.utils.timezone.now),
+            model_name="exam",
+            name="created_at",
+            field=models.DateTimeField(
+                auto_now_add=True, default=django.utils.timezone.now
+            ),
             preserve_default=False,
         ),
         migrations.AddField(
-            model_name='exam',
-            name='updated_at',
+            model_name="exam",
+            name="updated_at",
             field=models.DateTimeField(auto_now=True),
         ),
     ]
