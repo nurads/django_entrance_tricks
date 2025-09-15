@@ -79,7 +79,7 @@ ASGI_APPLICATION = "core.asgi.app"
 postgres_url = urlparse(os.getenv("DJANGO_POSTGRES_URL", None))
 
 DATABASES = {
-    "dev": {
+    "default": {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": postgres_url.path[1:],
         "USER": postgres_url.username,
@@ -89,7 +89,7 @@ DATABASES = {
         "CONN_MAX_AGE": None,
         "OPTIONS": parse_qs(postgres_url.query),
     },
-    "default": {
+    "dev": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
     },
@@ -129,6 +129,8 @@ USE_TZ = True
 
 STATIC_URL = os.getenv("DJANGO_STATIC_URL", "static/")
 STATIC_ROOT = os.getenv("DJANGO_STATIC_ROOT", "medias")
+MEDIA_URL = os.getenv("DJANGO_MEDIA_URL", "media/")
+MEDIA_ROOT = os.getenv("DJANGO_MEDIA_ROOT", "medias")
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
