@@ -9,6 +9,8 @@ from .views import (
     PaymentViewset,
     QuestionViewset,
     SubjectViewset,
+    NoteViewset,
+    VideoViewset,
 )
 
 router = DefaultRouter()
@@ -21,5 +23,7 @@ router.register(r"questions", QuestionViewset, basename="question")
 router.register(r"payment-methods", PaymentMethodViewset, basename="payment-method")
 router.register(r"payments", PaymentViewset, basename="payment")
 router.register(r"news", NewsViewset, basename="news")
+router.register(r"notes", NoteViewset, basename="notes")
+router.register(r"videos", VideoViewset, basename="videos")
 urlpatterns = router.urls
 urlpatterns += []

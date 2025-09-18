@@ -1,4 +1,5 @@
 from django.db import models
+from django.core import validators
 
 
 # Create your models here.
@@ -69,16 +70,6 @@ class Choice(models.Model):
         return self.content
 
 
-class Note(models.Model):
-    title = models.CharField(max_length=255)
-    content = models.TextField()
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return self.title
-
-
 class Chapter(models.Model):
     name = models.CharField(max_length=255)
     chapter_number = models.IntegerField(default=1)
@@ -99,8 +90,29 @@ class Chapter(models.Model):
         unique_together = ["subject", "chapter_number"]
 
 
+class Note(models.Model):
+    title = models.CharField(max_length=255)
+    content = models.TextField()
+    chapter = models.ForeignKey(
+        Chapter, on_delete=models.CASCADE, related_name="notes", null=True, blank=True
+    )
+    file = models.FileField(
+        upload_to="notes/",
+        blank=True,
+        null=True,
+        validators=[validators.FileExtensionValidator(["pdf"])],
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.title
+
+
 class Video(models.Model):
     title = models.CharField(max_length=255)
+    thumbnail = models.ImageField(upload_to="videos/", blank=True, null=True)
     file = models.FileField(upload_to="videos/")
     subject = models.ForeignKey(
         Subject, on_delete=models.CASCADE, related_name="videos"
@@ -108,7 +120,11 @@ class Video(models.Model):
     chapter = models.ForeignKey(
         Chapter, on_delete=models.CASCADE, related_name="videos", null=True, blank=True
     )
+    duration_in_minutes = models.IntegerField(default=60)
     is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.title
@@ -133,6 +149,9 @@ class Package(models.Model):
     duration_days = models.IntegerField(default=365)
     exams = models.ManyToManyField(Exam, related_name="packages", blank=True)
     subjects = models.ManyToManyField(Subject, related_name="packages", blank=True)
+    grade = models.ForeignKey(
+        Grade, on_delete=models.CASCADE, related_name="packages", null=True, blank=True
+    )
     users = models.ManyToManyField("account.User", related_name="packages", blank=True)
     devices = models.ManyToManyField(
         "account.Device", related_name="packages", blank=True
@@ -171,3 +190,25 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"Payment of {self.amount} by {self.user}"
+
+
+class Notification(models.Model):
+    user = models.ForeignKey(
+        "account.User",
+        on_delete=models.CASCADE,
+        related_name="notifications",
+        blank=True,
+        null=True,
+    )
+    title = models.CharField(max_length=255)
+    message = models.TextField()
+    type = models.CharField(
+        max_length=50,
+        choices=[("info", "Info"), ("warning", "Warning"), ("alert", "Alert")],
+        default="info",
+    )
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Notification for {self.user}: {self.title}"

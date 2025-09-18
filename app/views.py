@@ -12,6 +12,8 @@ from .models import (
     PaymentMethod,
     Question,
     Subject,
+    Note,
+    Video,
 )
 from .serializers import (
     ExamSerializer,
@@ -23,19 +25,34 @@ from .serializers import (
     PaymentSerializer,
     QuestionSerializer,
     SubjectSerializer,
+    NoteReadSerializer,
+    VideoReadSerializer,
 )
 
 # Create your views here.
 
 
 class PackageViewset(viewsets.ReadOnlyModelViewSet):
-    queryset = Package.objects.all()
+    queryset = Package.objects.filter(is_active=True)
     serializer_class = PackageSerializer
     filterset_fields = ["grade", "subjects"]
     search_fields = ["name", "description"]
     ordering_fields = ["price", "duration_days"]
     ordering = ["-price"]
     pagination_class = None  # Disable pagination for simplicity
+
+    def get_queryset(self):
+
+        queryset = super().get_queryset()
+
+        grade = self.request.query_params.get("grade")
+        subject = self.request.query_params.get("subject")
+
+        if grade:
+            queryset = queryset.filter(grade_id=grade)
+        if subject:
+            queryset = queryset.filter(subjects__id=subject)
+        return queryset.distinct()
 
     @extend_schema(
         summary="Get packages by device",
@@ -73,6 +90,21 @@ class SubjectViewset(viewsets.ReadOnlyModelViewSet):
         # if grade_id:
         #     return Subject.objects.filter(grade_id=grade_id, is_active=True)
         return Subject.objects.filter(is_active=True)
+
+    @extend_schema(
+        summary="Get subjects by device",
+        description="Get subjects by device",
+        parameters=[
+            OpenApiParameter(
+                name="device", description="Device ID", required=True, type=str
+            ),
+            OpenApiParameter(
+                name="grade", description="Grade ID", required=False, type=str
+            ),
+        ],
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
 
 
 class ExamViewset(viewsets.ReadOnlyModelViewSet):
@@ -187,3 +219,61 @@ class NewsViewset(viewsets.mixins.ListModelMixin, viewsets.GenericViewSet):
     ordering_fields = ["created_at"]
     ordering = ["-created_at"]
     pagination_class = None  # Disable pagination for simplicity
+
+
+class NoteViewset(viewsets.ReadOnlyModelViewSet):
+    queryset = Note.objects.filter()
+    serializer_class = NoteReadSerializer
+    filterset_fields = ["chapter", "is_active"]
+    search_fields = ["title", "content"]
+    ordering_fields = ["id"]
+    ordering = ["id"]
+    pagination_class = None  # Disable pagination for simplicity
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        chapter_id = self.request.query_params.get("chapter")
+        subject_id = self.request.query_params.get("subject")
+        device_id = self.request.query_params.get("device")
+        if not device_id:
+            return Note.objects.none()
+
+        if chapter_id:
+            queryset = queryset.filter(chapter_id=chapter_id)
+        if subject_id:
+            queryset = queryset.filter(chapter__subject_id=subject_id)
+        return queryset
+
+    @extend_schema(
+        summary="Get notes by device",
+        description="Get notes by device",
+        parameters=[
+            OpenApiParameter(
+                name="device", description="Device ID", required=True, type=str
+            ),
+            OpenApiParameter(
+                name="chapter", description="Chapter ID", required=False, type=str
+            ),
+            OpenApiParameter(
+                name="subject", description="Subject ID", required=False, type=str
+            ),
+        ],
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+
+class VideoViewset(viewsets.ReadOnlyModelViewSet):
+    queryset = Video.objects.filter(is_active=True)
+    serializer_class = VideoReadSerializer
+    filterset_fields = ["chapter", "is_active"]
+    search_fields = ["title", "content"]
+    ordering_fields = ["created_at"]
+    ordering = ["-created_at"]
+    pagination_class = None  # Disable pagination for simplicity
+
+    def get_queryset(self):
+        device_id = self.request.query_params.get("device")
+        if not device_id:
+            return News.objects.none()
+        return News.objects.filter(is_active=True, devices__device_id=device_id)

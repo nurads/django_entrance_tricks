@@ -91,6 +91,9 @@ class Device(models.Model):
     device_id = models.CharField(max_length=255)
     name = models.CharField(max_length=255, default="unknown")
     os = models.CharField(max_length=255, default="unknown")
+    model = models.CharField(max_length=255, default="unknown")
+    manufacturer = models.CharField(max_length=255, default="unknown")
+    brand = models.CharField(max_length=255, default="unknown")
 
     def __str__(self):
         return f"{self.user.phone_number} - {self.name} ({self.os})"

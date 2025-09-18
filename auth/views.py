@@ -77,3 +77,4 @@ class AuthViewset(viewsets.GenericViewSet):
 class DeviceViewset(viewsets.mixins.CreateModelMixin, viewsets.GenericViewSet):
     serializer_class = DeviceSerializer
     queryset = Device.objects.all()
+    permission_classes = [IsAuthenticated]

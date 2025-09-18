@@ -154,7 +154,7 @@ class ChoiceAdmin(admin.ModelAdmin):
 
 @admin.register(Note)
 class NoteAdmin(admin.ModelAdmin):
-    list_display = ("title", "created_at", "updated_at")
+    list_display = ("title", "created_at", "updated_at", "chapter")
     list_filter = ("created_at", "updated_at")
     search_fields = ("title", "content")
     readonly_fields = ("created_at", "updated_at")

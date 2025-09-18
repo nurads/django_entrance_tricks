@@ -123,6 +123,17 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class DeviceSerializer(serializers.ModelSerializer):
+    user = serializers.HiddenField(default=serializers.CurrentUserDefault())
+
     class Meta:
         model = Device
-        fields = ["id", "device_id"]
+        exclude = []
+        read_only_fields = ["id", "user"]
+
+    def create(self, validated_data):
+        device_id = validated_data.get("device_id")
+
+        device, created = Device.objects.update_or_create(
+            device_id=device_id, defaults=validated_data
+        )
+        return device

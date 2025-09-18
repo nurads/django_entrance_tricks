@@ -8,11 +8,13 @@ from .models import (
     Exam,
     Grade,
     News,
+    Note,
     Package,
     Payment,
     PaymentMethod,
     Question,
     Subject,
+    Video,
 )
 
 
@@ -67,28 +69,8 @@ class ChapterSerializer(serializers.ModelSerializer):
         fields = ["id", "title", "chapter_number", "description", "subject"]
 
 
-class PackageSerializer(serializers.ModelSerializer):
-    subjects = SubjectSerializer(many=True, read_only=True)
-    has_user_access = serializers.SerializerMethodField()
 
-    class Meta:
-        model = Package
-        fields = [
-            "id",
-            "name",
-            "price",
-            "duration_days",
-            "description",
-            "subjects",
-            "has_user_access",
-        ]
 
-    def get_has_user_access(self, obj):
-        user = self.context.get("request").user
-        device = self.context.get("request").query_params.get("device")
-        if user.is_anonymous:
-            return False
-        return obj.devices.filter(device_id=device).exists() or obj.price == 0
 
 
 class ExamSerializer(serializers.ModelSerializer):
@@ -118,6 +100,31 @@ class ExamSerializer(serializers.ModelSerializer):
             return False
         return not obj.devices.filter(device_id=device_id).exists()
 
+class PackageSerializer(serializers.ModelSerializer):
+    # subjects = SubjectSerializer(many=True, read_only=True)
+    # exams = ExamSerializer(many=True, read_only=True)
+    is_locked = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Package
+        fields = [
+            "id",
+            "name",
+            "price",
+            "duration_days",
+            "description",
+            "grade",
+            "subjects",
+            "exams",
+            "is_locked",
+        ]
+
+    def get_is_locked(self, obj):
+        user = self.context.get("request").user
+        device = self.context.get("request").query_params.get("device")
+        if user.is_anonymous:
+            return False
+        return obj.devices.filter(device_id=device).exists() or obj.price == 0
 
 class QuestionSerializer(serializers.ModelSerializer):
     choices = ChoiceSerializer(many=True, read_only=True)
@@ -175,4 +182,40 @@ class NewsSerializer(serializers.ModelSerializer):
             "created_at",
             "is_active",
             "cover_image",
+        ]
+
+
+class NoteReadSerializer(serializers.ModelSerializer):
+    content = serializers.SerializerMethodField()
+    file = serializers.FileField(read_only=True)
+
+    def get_content(self, obj):
+
+        return obj.content
+
+    class Meta:
+        model = Note
+        fields = [
+            "id",
+            "title",
+            "file",
+            "content",
+            "chapter",
+            "created_at",
+            "updated_at",
+        ]
+
+
+class VideoReadSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Video
+        fields = [
+            "id",
+            "title",
+            "thumbnail",
+            "file",
+            "chapter",
+            "duration_in_minutes",
+            "created_at",
+            "updated_at",
         ]
