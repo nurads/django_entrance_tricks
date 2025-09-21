@@ -15,7 +15,7 @@ class Grade(models.Model):
 
 class Subject(models.Model):
     name = models.CharField(max_length=255)
-    grade = models.ForeignKey(Grade, on_delete=models.CASCADE, related_name="subjects")
+    grades = models.ManyToManyField(Grade, related_name="subjects", blank=True)
     icon = models.ImageField(upload_to="subjects/", blank=True, null=True)
     description = models.TextField(blank=True, null=True)
     devices = models.ManyToManyField(
@@ -29,14 +29,36 @@ class Subject(models.Model):
         return self.name
 
 
+class Chapter(models.Model):
+    name = models.CharField(max_length=255)
+    chapter_number = models.IntegerField(default=1)
+    description = models.TextField()
+    subject = models.ForeignKey(
+        Subject, on_delete=models.CASCADE, related_name="chapters"
+    )
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        ordering = ["chapter_number"]
+        unique_together = ["subject", "chapter_number"]
+
 class Exam(models.Model):
     name = models.CharField(max_length=255)
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="exams")
+    chapter = models.ForeignKey(Chapter, on_delete=models.CASCADE, related_name="exams", null=True, blank=True)
     date = models.DateField()
     exam_type = models.CharField(max_length=255)
     is_active = models.BooleanField(default=True)
     total_questions = models.IntegerField(default=0)
     devices = models.ManyToManyField("account.Device", related_name="exams", blank=True)
+    is_free = models.BooleanField(default=False)
+    
 
     given_time_in_minutes = models.IntegerField(
         default=60, help_text="Duration in minutes"
@@ -69,25 +91,6 @@ class Choice(models.Model):
     def __str__(self):
         return self.content
 
-
-class Chapter(models.Model):
-    name = models.CharField(max_length=255)
-    chapter_number = models.IntegerField(default=1)
-    description = models.TextField()
-    subject = models.ForeignKey(
-        Subject, on_delete=models.CASCADE, related_name="chapters"
-    )
-    is_active = models.BooleanField(default=True)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return self.name
-
-    class Meta:
-        ordering = ["chapter_number"]
-        unique_together = ["subject", "chapter_number"]
 
 
 class Note(models.Model):

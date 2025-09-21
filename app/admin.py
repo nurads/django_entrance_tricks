@@ -56,13 +56,12 @@ class GradeAdmin(admin.ModelAdmin):
 class SubjectAdmin(admin.ModelAdmin):
     list_display = (
         "name",
-        "grade",
         "is_active",
         "exams_count",
         "chapters_count",
         "videos_count",
     )
-    list_filter = ("is_active", "grade")
+    list_filter = ("is_active", "grades")
     search_fields = ("name", "description")
     list_editable = ("is_active",)
     filter_horizontal = ("devices",)
@@ -93,7 +92,7 @@ class ExamAdmin(admin.ModelAdmin):
         "is_active",
         "questions_count",
     )
-    list_filter = ("is_active", "exam_type", "date", "subject__grade")
+    list_filter = ("is_active", "exam_type", "date", "subject__grades")
     search_fields = ("name", "subject__name")
     list_editable = ("is_active",)
     date_hierarchy = "date"
@@ -164,7 +163,7 @@ class NoteAdmin(admin.ModelAdmin):
 @admin.register(Chapter)
 class ChapterAdmin(admin.ModelAdmin):
     list_display = ("name", "subject", "is_active")
-    list_filter = ("is_active", "subject__grade")
+    list_filter = ("is_active", "subject__grades")
     search_fields = ("name", "description", "subject__name")
     list_editable = ("is_active",)
 
@@ -172,7 +171,7 @@ class ChapterAdmin(admin.ModelAdmin):
 @admin.register(Video)
 class VideoAdmin(admin.ModelAdmin):
     list_display = ("title", "subject", "is_active", "file_preview")
-    list_filter = ("is_active", "subject__grade")
+    list_filter = ("is_active", "subject__grades")
     search_fields = ("title", "subject__name")
     list_editable = ("is_active",)
 

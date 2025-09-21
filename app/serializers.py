@@ -98,7 +98,7 @@ class ExamSerializer(serializers.ModelSerializer):
         device_id = self.context.get("request").query_params.get("device")
         if not device_id:
             return False
-        return not obj.devices.filter(device_id=device_id).exists()
+        return not obj.devices.filter(device_id=device_id).exists() or obj.is_free
 
 class PackageSerializer(serializers.ModelSerializer):
     # subjects = SubjectSerializer(many=True, read_only=True)
@@ -215,6 +215,7 @@ class VideoReadSerializer(serializers.ModelSerializer):
             "thumbnail",
             "file",
             "chapter",
+            "subject",
             "duration_in_minutes",
             "created_at",
             "updated_at",

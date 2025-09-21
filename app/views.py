@@ -266,7 +266,7 @@ class NoteViewset(viewsets.ReadOnlyModelViewSet):
 class VideoViewset(viewsets.ReadOnlyModelViewSet):
     queryset = Video.objects.filter(is_active=True)
     serializer_class = VideoReadSerializer
-    filterset_fields = ["chapter", "is_active"]
+    filterset_fields = ["chapter", "is_active", "subject"]
     search_fields = ["title", "content"]
     ordering_fields = ["created_at"]
     ordering = ["-created_at"]
@@ -274,6 +274,35 @@ class VideoViewset(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         device_id = self.request.query_params.get("device")
+        
+        chapter_id = self.request.query_params.get("chapter")
+        subject_id = self.request.query_params.get("subject")
+        queryset = super().get_queryset()
         if not device_id:
-            return News.objects.none()
-        return News.objects.filter(is_active=True, devices__device_id=device_id)
+            return queryset.none()
+        queryset = queryset.filter(is_active=True)
+        if chapter_id:
+            queryset = queryset.filter(chapter=chapter_id)
+        if subject_id:
+            queryset = queryset.filter(subject=subject_id)
+        return queryset
+    
+    
+    @extend_schema(
+        summary="Get videos by device",
+        description="Get videos by device",
+        parameters=[
+            OpenApiParameter(
+                name="device", description="Device ID", required=True, type=str
+            ),
+            OpenApiParameter(
+                name="chapter", description="Chapter ID", required=False, type=str
+            ),
+            OpenApiParameter(
+                name="subject", description="Subject ID", required=False, type=str
+            ),
+        ],
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
