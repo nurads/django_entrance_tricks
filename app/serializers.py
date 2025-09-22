@@ -215,13 +215,19 @@ class VideoReadSerializer(serializers.ModelSerializer):
         device_id = self.context.get("request").query_params.get("device")
         if not device_id:
             return None
-        return None if not obj.devices.filter(device_id=device_id).exists() else obj.file.url
+        
+        subject = obj.subject
+        if not subject.devices.filter(device_id=device_id).exists():
+            return None
+        return obj.file.url
     
     def get_is_locked(self, obj):
         device_id = self.context.get("request").query_params.get("device")
         if not device_id:
             return False
-        return not obj.devices.filter(device_id=device_id).exists()
+        subject = obj.subject
+        return not subject.devices.filter(device_id=device_id).exists()
+          
     
     class Meta:
         model = Video
