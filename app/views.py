@@ -115,6 +115,13 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ["date", "name"]
     ordering = ["-date"]
     pagination_class = None  # Disable pagination for simplicity
+    
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        exam_type = self.request.query_params.get("exam_type")
+        if exam_type:
+            queryset = queryset.filter(exam_type=exam_type)
+        return queryset
 
     @extend_schema(
         summary="Get exams by device",
@@ -147,6 +154,21 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
         serializer = self.get_serializer(queryset, many=True)
 
         return Response(serializer.data)
+    
+    @extend_schema(
+        summary="Get exams by device",
+        description="Get exam by device",
+        parameters=[
+            OpenApiParameter(
+                name="device", description="Device ID", required=True, type=str
+            ),
+            OpenApiParameter(
+                name="exam_type", description="Exam Type", required=True, type=str
+            ),
+        ],
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
 
 
 class QuestionViewset(viewsets.ReadOnlyModelViewSet):
@@ -177,6 +199,9 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
         parameters=[
             OpenApiParameter(
                 name="device", description="Device ID", required=True, type=str
+            ),
+            OpenApiParameter(
+                name="exam", description="Exam ID", required=False, type=str
             ),
         ],
     )
