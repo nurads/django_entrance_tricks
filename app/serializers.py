@@ -208,6 +208,21 @@ class NoteReadSerializer(serializers.ModelSerializer):
 
 
 class VideoReadSerializer(serializers.ModelSerializer):
+    
+    file = serializers.SerializerMethodField()
+    is_locked = serializers.SerializerMethodField()
+    def get_file(self, obj):
+        device_id = self.context.get("request").query_params.get("device")
+        if not device_id:
+            return None
+        return None if not obj.devices.filter(device_id=device_id).exists() else obj.file.url
+    
+    def get_is_locked(self, obj):
+        device_id = self.context.get("request").query_params.get("device")
+        if not device_id:
+            return False
+        return not obj.devices.filter(device_id=device_id).exists()
+    
     class Meta:
         model = Video
         fields = [
@@ -217,6 +232,7 @@ class VideoReadSerializer(serializers.ModelSerializer):
             "file",
             "chapter",
             "subject",
+            "is_locked",
             "duration_in_minutes",
             "created_at",
             "updated_at",

@@ -87,8 +87,8 @@ class SubjectViewset(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         grade_id = self.request.query_params.get("grade")
-        # if grade_id:
-        #     return Subject.objects.filter(grade_id=grade_id, is_active=True)
+        if grade_id:
+            return Subject.objects.filter(grades_in=[grade_id], is_active=True)
         return Subject.objects.filter(is_active=True)
 
     @extend_schema(
