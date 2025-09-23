@@ -214,8 +214,8 @@ class Notification(models.Model):
     message = models.TextField()
     type = models.CharField(
         max_length=50,
-        choices=[("info", "Info"), ("warning", "Warning"), ("alert", "Alert")],
-        default="info",
+        choices=[("system", "System"),("payment", "Payment"),("new_content", "New Content")],
+        default="system",
     )
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)

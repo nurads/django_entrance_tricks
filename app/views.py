@@ -3,6 +3,7 @@ from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.shortcuts import render, redirect
+from django.db.models import Q
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
@@ -21,6 +22,7 @@ from .models import (
     Note,
     Video,
     FAQ,
+    Notification,
     )
 from .serializers import (
     ExamSerializer,
@@ -35,6 +37,7 @@ from .serializers import (
     NoteReadSerializer,
     VideoReadSerializer,
     FAQSerializer,
+    NotificationSerializer,
 )
 
 User = get_user_model()
@@ -399,3 +402,18 @@ def delete_account(request):
 
 def delete_account_success(request):
     return render(request, "app/delete_account_success.html")
+
+
+class NotificationViewset(viewsets.ModelViewSet):
+    queryset = Notification.objects.all()
+    serializer_class = NotificationSerializer
+    permission_classes = [IsAuthenticated]
+    filterset_fields = ["user", "is_read"]
+    search_fields = ["title", "message"]
+    ordering_fields = ["created_at"]
+    ordering = ["-created_at"]
+    pagination_class = None  # Disable pagination for simplicity
+    
+    def get_queryset(self):
+        user = self.request.user
+        return Notification.objects.filter(Q(user=user) | Q(type="system"))

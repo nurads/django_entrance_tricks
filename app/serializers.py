@@ -16,6 +16,7 @@ from .models import (
     Subject,
     Video,
     FAQ,
+    Notification,
 )
 
 
@@ -274,3 +275,9 @@ class FAQSerializer(serializers.ModelSerializer):
     class Meta:
         model = FAQ
         fields = ["id", "question", "answer"]
+        
+        
+class NotificationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Notification
+        fields = ["id", "title", "message", "type", "is_read", "created_at"]
