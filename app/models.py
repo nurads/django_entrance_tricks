@@ -22,6 +22,7 @@ class Subject(models.Model):
         "account.Device", related_name="subjects", blank=True
     )
     is_active = models.BooleanField(default=True)
+    is_free = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -95,7 +96,7 @@ class Choice(models.Model):
 
 class Note(models.Model):
     title = models.CharField(max_length=255)
-    content = models.TextField()
+    content = models.CharField(max_length=255,choices=[('pdf',"PDF")])
     chapter = models.ForeignKey(
         Chapter, on_delete=models.CASCADE, related_name="notes", null=True, blank=True
     )

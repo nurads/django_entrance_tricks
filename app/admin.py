@@ -262,7 +262,7 @@ class PaymentAdmin(admin.ModelAdmin):
     search_fields = ("user__phone_number", "package__name", "method__bank_name")
     readonly_fields = ("timestamp",)
     date_hierarchy = "timestamp"
-    actions = ["mark_payments_successful", "mark_payments_failed"]
+    actions = ["approve_payments", "mark_payments_successful", "mark_payments_failed"]
 
     def user_phone(self, obj):
         return obj.user.phone_number
@@ -272,6 +272,44 @@ class PaymentAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).select_related("user", "package", "method")
+
+    def approve_payments(self, request, queryset):
+        from django.db.models.signals import post_save
+        from django.dispatch import Signal
+        
+        # Import the signal from signals.py
+        from .signals import payment_successful
+        
+        approved_count = 0
+        for payment in queryset:
+            if not payment.successful:  # Only approve payments that aren't already successful
+                payment.successful = True
+                payment.save()
+                
+                # Send the signal to add user to package content
+                payment_successful.send(
+                    sender=Payment,
+                    user=payment.user,
+                    package=payment.package,
+                    amount=payment.amount,
+                    payment=payment
+                )
+                approved_count += 1
+        
+        if approved_count > 0:
+            self.message_user(
+                request, 
+                f"{approved_count} payments were successfully approved and users added to package content.",
+                messages.SUCCESS
+            )
+        else:
+            self.message_user(
+                request,
+                "No payments were approved. All selected payments are already successful.",
+                messages.WARNING
+            )
+
+    approve_payments.short_description = "Approve selected payments and add users to package content"
 
     def mark_payments_successful(self, request, queryset):
         updated = queryset.update(successful=True)

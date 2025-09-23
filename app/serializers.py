@@ -62,7 +62,7 @@ class SubjectSerializer(serializers.ModelSerializer):
 
         if user.is_anonymous:
             return True
-        return not obj.devices.filter(device_id=device_id).exists()
+        return not obj.devices.filter(device_id=device_id).exists() or obj.is_free
 
 
 class ChapterSerializer(serializers.ModelSerializer):
@@ -190,6 +190,7 @@ class NewsSerializer(serializers.ModelSerializer):
 class NoteReadSerializer(serializers.ModelSerializer):
     content = serializers.SerializerMethodField()
     file = serializers.FileField(read_only=True)
+    is_locked= serializers.SerializerMethodField()
 
     def get_content(self, obj):
 
@@ -206,6 +207,14 @@ class NoteReadSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+        
+    def get_is_locked(self,obj):
+        device_id = self.context.get("request").query_params.get("device")
+        if not device_id:
+            return False
+        subject = obj.subject
+        
+        return not subject.devices.filter(device_id=device_id).exists() or subject.is_free
 
 
 class VideoReadSerializer(serializers.ModelSerializer):
@@ -229,7 +238,7 @@ class VideoReadSerializer(serializers.ModelSerializer):
         if not device_id:
             return False
         subject = obj.subject
-        return not subject.devices.filter(device_id=device_id).exists()
+        return not subject.devices.filter(device_id=device_id).exists() or subject.is_free
           
     
     class Meta:
