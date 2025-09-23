@@ -132,8 +132,14 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         queryset = super().get_queryset()
         exam_type = self.request.query_params.get("exam_type")
+        subject_id = self.request.query_params.get("subject")
+        grade_id = self.request.query_params.get("grade")
         if exam_type:
             queryset = queryset.filter(exam_type=exam_type)
+        if subject_id:
+            queryset = queryset.filter(subject=subject_id)
+        if grade_id:
+            queryset = queryset.filter(grades__in=[grade_id])
         return queryset
 
     @extend_schema(
@@ -142,6 +148,9 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
         parameters=[
             OpenApiParameter(
                 name="device", description="Device ID", required=True, type=str
+            ),
+            OpenApiParameter(
+                name="subject", description="Subject ID", required=False, type=str
             ),
         ],
     )

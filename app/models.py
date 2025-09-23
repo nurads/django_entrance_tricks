@@ -53,6 +53,7 @@ class Exam(models.Model):
     name = models.CharField(max_length=255)
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="exams")
     chapter = models.ForeignKey(Chapter, on_delete=models.CASCADE, related_name="exams", null=True, blank=True)
+    grades = models.ManyToManyField(Grade, related_name="exams", blank=True)
     date = models.DateField()
     exam_type = models.CharField(max_length=255)
     is_active = models.BooleanField(default=True)
