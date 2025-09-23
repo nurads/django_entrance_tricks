@@ -126,7 +126,7 @@ class PackageSerializer(serializers.ModelSerializer):
         device = self.context.get("request").query_params.get("device")
         if user.is_anonymous:
             return False
-        return obj.devices.filter(device_id=device).exists() or obj.price == 0
+        return not obj.devices.filter(device_id=device).exists() or obj.price == 0
 
 class QuestionSerializer(serializers.ModelSerializer):
     choices = ChoiceSerializer(many=True, read_only=True)
