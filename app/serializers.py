@@ -60,6 +60,8 @@ class SubjectSerializer(serializers.ModelSerializer):
         device_id = self.context.get("request").query_params.get("device")
         if not device_id:
             return True
+        
+        print(obj.is_free)
 
         if user.is_anonymous:
             return not obj.is_free

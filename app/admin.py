@@ -61,6 +61,7 @@ class SubjectAdmin(admin.ModelAdmin):
         "exams_count",
         "chapters_count",
         "videos_count",
+        "is_free",
     )
     list_filter = ("is_active", "grades")
     search_fields = ("name", "description")
