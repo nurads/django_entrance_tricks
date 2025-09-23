@@ -2,7 +2,7 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
-
+from django.shortcuts import render
 from .models import (
     Exam,
     Grade,
@@ -14,7 +14,8 @@ from .models import (
     Subject,
     Note,
     Video,
-)
+    FAQ,
+    )
 from .serializers import (
     ExamSerializer,
     FullExamSerializer,
@@ -27,6 +28,7 @@ from .serializers import (
     SubjectSerializer,
     NoteReadSerializer,
     VideoReadSerializer,
+    FAQSerializer,
 )
 
 # Create your views here.
@@ -331,3 +333,19 @@ class VideoViewset(viewsets.ReadOnlyModelViewSet):
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
+
+class FAQViewset(viewsets.ReadOnlyModelViewSet):
+    queryset = FAQ.objects.filter(is_active=True)
+    serializer_class = FAQSerializer
+    filterset_fields = ["is_active"]
+    search_fields = ["question", "answer"]
+    ordering_fields = ["created_at"]
+    ordering = ["-created_at"]
+    pagination_class = None  # Disable pagination for simplicity
+    
+    
+def privacy_policy(request):
+    return render(request, "app/privacy_policy.html")
+
+def terms_of_service(request):
+    return render(request, "app/tos.html")

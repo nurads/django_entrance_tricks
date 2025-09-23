@@ -1,5 +1,5 @@
 from rest_framework.routers import DefaultRouter
-
+from django.urls import path
 from .views import (
     ExamViewset,
     GradeViewset,
@@ -11,6 +11,8 @@ from .views import (
     SubjectViewset,
     NoteViewset,
     VideoViewset,
+    privacy_policy,
+    terms_of_service,
 )
 
 router = DefaultRouter()
@@ -26,4 +28,7 @@ router.register(r"news", NewsViewset, basename="news")
 router.register(r"notes", NoteViewset, basename="notes")
 router.register(r"videos", VideoViewset, basename="videos")
 urlpatterns = router.urls
-urlpatterns += []
+urlpatterns += [
+    path("privacy-policy/", privacy_policy, name="privacy-policy"),
+    path("terms-of-service/", terms_of_service, name="terms-of-service"),
+]

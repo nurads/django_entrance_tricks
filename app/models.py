@@ -183,6 +183,9 @@ class Payment(models.Model):
     package = models.ForeignKey(
         Package, on_delete=models.CASCADE, related_name="payments"
     )
+    device = models.ForeignKey(
+        "account.Device", on_delete=models.CASCADE, related_name="payments", null=True, blank=True
+    )
     method = models.ForeignKey(
         PaymentMethod, on_delete=models.CASCADE, related_name="payments"
     )
@@ -215,3 +218,15 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"Notification for {self.user}: {self.title}"
+
+
+class FAQ(models.Model):
+    question = models.CharField(max_length=255)
+    answer = models.TextField()
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.question

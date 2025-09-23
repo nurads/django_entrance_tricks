@@ -15,6 +15,7 @@ from .models import (
     Question,
     Subject,
     Video,
+    FAQ,
 )
 
 
@@ -245,3 +246,9 @@ class VideoReadSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+
+class FAQSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FAQ
+        fields = ["id", "question", "answer"]
