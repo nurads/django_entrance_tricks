@@ -8,6 +8,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_protect
+from rest_framework.permissions import IsAuthenticated
 from .models import (
     Exam,
     Grade,
@@ -230,6 +231,7 @@ class PaymentMethodViewset(viewsets.ReadOnlyModelViewSet):
 
 class PaymentViewset(viewsets.ModelViewSet):
     queryset = Payment.objects.all()
+    permission_classes = [IsAuthenticated]
     serializer_class = PaymentSerializer
     filterset_fields = ["package", "user", "method"]
     search_fields = ["package__name", "user__name", "method__name"]

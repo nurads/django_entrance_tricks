@@ -17,6 +17,7 @@ from .models import (
     Question,
     Subject,
     Video,
+    FAQ,
 )
 
 
@@ -322,3 +323,11 @@ class PaymentAdmin(admin.ModelAdmin):
         self.message_user(request, f"{updated} payments were marked as failed.")
 
     mark_payments_failed.short_description = "Mark selected payments as failed"
+
+
+
+@admin.register(FAQ)
+class FAQAdmin(admin.ModelAdmin):
+    list_display = ("question", "answer")
+    search_fields = ("question", "answer")
+    list_editable = ("answer",)
