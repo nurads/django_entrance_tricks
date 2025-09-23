@@ -106,8 +106,10 @@ class ExamSerializer(serializers.ModelSerializer):
         user = self.context.get("request").user
         device_id = self.context.get("request").query_params.get("device")
         if not device_id:
-            return False
-        return not obj.devices.filter(device_id=device_id).exists() or obj.is_free
+            return True
+        if not obj.devices.filter(device_id=device_id).exists():
+            return not obj.is_free
+        return False
 
 class PackageSerializer(serializers.ModelSerializer):
     # subjects = SubjectSerializer(many=True, read_only=True)
@@ -229,10 +231,10 @@ class NoteReadSerializer(serializers.ModelSerializer):
     def get_is_locked(self,obj):
         device_id = self.context.get("request").query_params.get("device")
         if not device_id:
-            return False
+            return True
         subject = obj.subject
         if not subject:
-            return False
+            return True
         
         if not subject.devices.filter(device_id=device_id).exists():
             return not subject.is_free
