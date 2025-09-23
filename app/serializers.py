@@ -169,7 +169,7 @@ class PaymentSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "amount",
-            "timestamp",
+            "created_at",
             "successful",
             "package",
             "device",
@@ -177,7 +177,7 @@ class PaymentSerializer(serializers.ModelSerializer):
             "method",
             "receipt",
         ]
-        read_only_fields = ["timestamp", "successful"]
+        read_only_fields = ["created_at", "successful"]
 
 
 class NewsSerializer(serializers.ModelSerializer):

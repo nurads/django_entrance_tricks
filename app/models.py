@@ -195,8 +195,8 @@ class Payment(models.Model):
     )
     receipt = models.ImageField(upload_to="payments/", blank=True, null=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
-    timestamp = models.DateTimeField(auto_now_add=True)
     successful = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"Payment of {self.amount} by {self.user}"

@@ -257,12 +257,12 @@ class PaymentAdmin(admin.ModelAdmin):
         "amount",
         "method",
         "successful",
-        "timestamp",
+        "created_at",
     )
-    list_filter = ("successful", "timestamp", "method__bank_name")
+    list_filter = ("successful", "created_at", "method__bank_name")
     search_fields = ("user__phone_number", "package__name", "method__bank_name")
-    readonly_fields = ("timestamp",)
-    date_hierarchy = "timestamp"
+    readonly_fields = ("created_at",)
+    date_hierarchy = "created_at"
     actions = ["approve_payments", "mark_payments_successful", "mark_payments_failed"]
 
     def user_phone(self, obj):
