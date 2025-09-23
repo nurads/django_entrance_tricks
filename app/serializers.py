@@ -258,7 +258,10 @@ class VideoReadSerializer(serializers.ModelSerializer):
         if not device_id:
             return False
         subject = obj.subject
-        return not subject.devices.filter(device_id=device_id).exists() or subject.is_free
+        if not subject.devices.filter(device_id=device_id).exists():
+            return not subject.is_free
+        return  True
+    
           
     
     class Meta:
