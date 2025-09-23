@@ -2,7 +2,12 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.views.decorators.http import require_http_methods
+from django.views.decorators.csrf import csrf_protect
 from .models import (
     Exam,
     Grade,
@@ -30,6 +35,8 @@ from .serializers import (
     VideoReadSerializer,
     FAQSerializer,
 )
+
+User = get_user_model()
 
 # Create your views here.
 
@@ -349,3 +356,44 @@ def privacy_policy(request):
 
 def terms_of_service(request):
     return render(request, "app/tos.html")
+
+@csrf_protect
+@require_http_methods(["GET", "POST"])
+def delete_account(request):
+    if request.method == "POST":
+        phone_number = request.POST.get("phone_number", "").strip()
+        confirmation = request.POST.get("confirmation", "").strip()
+        
+        if not phone_number:
+            messages.error(request, "Phone number is required.")
+            return render(request, "app/delete_account.html")
+        
+        if confirmation.lower() != "delete":
+            messages.error(request, "Please type 'DELETE' to confirm account deletion.")
+            return render(request, "app/delete_account.html")
+        
+        try:
+            # Find the user by phone number
+            user = User.objects.get(phone_number=phone_number)
+            
+            # Delete the user account
+            user_name = user.first_name
+            user.delete()
+            
+            messages.success(
+                request, 
+                f"Account for {user_name} (phone: {phone_number}) has been successfully deleted."
+            )
+            return redirect("delete-account-success")
+            
+        except User.DoesNotExist:
+            messages.error(request, "No account found with this phone number.")
+            return render(request, "app/delete_account.html")
+        except Exception as e:
+            messages.error(request, "An error occurred while deleting the account. Please try again.")
+            return render(request, "app/delete_account.html")
+    
+    return render(request, "app/delete_account.html")
+
+def delete_account_success(request):
+    return render(request, "app/delete_account_success.html")

@@ -13,6 +13,8 @@ from .views import (
     VideoViewset,
     privacy_policy,
     terms_of_service,
+    delete_account,
+    delete_account_success,
 )
 
 router = DefaultRouter()
@@ -31,4 +33,6 @@ urlpatterns = router.urls
 urlpatterns += [
     path("privacy-policy/", privacy_policy, name="privacy-policy"),
     path("terms-of-service/", terms_of_service, name="terms-of-service"),
+    path("delete-account/", delete_account, name="delete-account"),
+    path("delete-account-success/", delete_account_success, name="delete-account-success"),
 ]
