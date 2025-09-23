@@ -282,6 +282,7 @@ class NoteViewset(viewsets.ReadOnlyModelViewSet):
         queryset = super().get_queryset()
         chapter_id = self.request.query_params.get("chapter")
         subject_id = self.request.query_params.get("subject")
+        grade_id = self.request.query_params.get("grade")
         device_id = self.request.query_params.get("device")
         if not device_id:
             return Note.objects.none()
@@ -290,6 +291,8 @@ class NoteViewset(viewsets.ReadOnlyModelViewSet):
             queryset = queryset.filter(chapter_id=chapter_id)
         if subject_id:
             queryset = queryset.filter(chapter__subject_id=subject_id)
+        if grade_id:
+            queryset = queryset.filter(grades__in=[grade_id])
         return queryset
 
     @extend_schema(

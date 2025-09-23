@@ -104,6 +104,7 @@ class Note(models.Model):
     subject = models.ForeignKey(
         Subject, on_delete=models.CASCADE, related_name="notes", null=True, blank=True
     )
+    grades = models.ManyToManyField(Grade, related_name="notes", blank=True)
     file = models.FileField(
         upload_to="notes/",
         blank=True,
