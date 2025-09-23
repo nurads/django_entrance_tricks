@@ -55,7 +55,7 @@ class Exam(models.Model):
     chapter = models.ForeignKey(Chapter, on_delete=models.CASCADE, related_name="exams", null=True, blank=True)
     grades = models.ManyToManyField(Grade, related_name="exams", blank=True)
     date = models.DateField()
-    exam_type = models.CharField(max_length=255)
+    exam_type = models.CharField(max_length=255,choices=[('model_exam', 'Model Exam'),('past_exam', 'Past Exam',),('quiz', 'Quiz')])
     is_active = models.BooleanField(default=True)
     total_questions = models.IntegerField(default=0)
     devices = models.ManyToManyField("account.Device", related_name="exams", blank=True)

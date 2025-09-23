@@ -18,6 +18,7 @@ from .models import (
     Subject,
     Video,
     FAQ,
+    Notification,
 )
 
 
@@ -332,3 +333,13 @@ class FAQAdmin(admin.ModelAdmin):
     list_display = ("question", "answer")
     search_fields = ("question", "answer")
     list_editable = ("answer",)
+    
+    
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ("title", "message", "type", "is_read", "created_at")
+    list_filter = ("is_read", "created_at")
+    search_fields = ("title", "message")
+    list_editable = ("is_read",)
+    readonly_fields = ("created_at",)
+    date_hierarchy = "created_at"

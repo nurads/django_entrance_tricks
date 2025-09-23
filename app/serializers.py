@@ -69,7 +69,7 @@ class SubjectSerializer(serializers.ModelSerializer):
         if not obj.devices.filter(device_id=device_id).exists():
             return not obj.is_free
         
-        return True
+        return False
 
 
 class ChapterSerializer(serializers.ModelSerializer):
@@ -234,8 +234,9 @@ class NoteReadSerializer(serializers.ModelSerializer):
         if not subject:
             return False
         
-        return not subject.devices.filter(device_id=device_id).exists() or subject.is_free
-
+        if not subject.devices.filter(device_id=device_id).exists():
+            return not subject.is_free
+        return False
 
 class VideoReadSerializer(serializers.ModelSerializer):
     
@@ -260,7 +261,7 @@ class VideoReadSerializer(serializers.ModelSerializer):
         subject = obj.subject
         if not subject.devices.filter(device_id=device_id).exists():
             return not subject.is_free
-        return  True
+        return  False
     
           
     

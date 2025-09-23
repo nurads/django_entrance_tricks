@@ -134,12 +134,15 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
         exam_type = self.request.query_params.get("exam_type")
         subject_id = self.request.query_params.get("subject")
         grade_id = self.request.query_params.get("grade")
+        exclude_exam_type = self.request.query_params.get("exclude_exam_type")
         if exam_type:
             queryset = queryset.filter(exam_type=exam_type)
         if subject_id:
             queryset = queryset.filter(subject=subject_id)
         if grade_id:
             queryset = queryset.filter(grades__in=[grade_id])
+        if exclude_exam_type:
+            queryset = queryset.exclude(~Q(exam_type=exclude_exam_type))
         return queryset
 
     @extend_schema(
@@ -247,16 +250,19 @@ class PaymentViewset(viewsets.ModelViewSet):
     serializer_class = PaymentSerializer
     filterset_fields = ["package", "user", "method"]
     search_fields = ["package__name", "user__name", "method__name"]
-    ordering_fields = ["timestamp"]
-    ordering = ["-timestamp"]
+    ordering_fields = ["created_at"]
+    ordering = ["-created_at"]
     pagination_class = None  # Disable pagination for simplicity
 
     def get_queryset(self):
         user = self.request.user
         device_id = self.request.query_params.get("device")
+        queryset = super().get_queryset()
+        queryset = queryset.filter(user=user)
         if not device_id:
-            return Payment.objects.none()
-        return Payment.objects.filter(user=user, package__devices__device_id=device_id)
+            return queryset.none()
+        queryset = queryset.filter(device__device_id=device_id)
+        return queryset
 
 
 class NewsViewset(viewsets.mixins.ListModelMixin, viewsets.GenericViewSet):
