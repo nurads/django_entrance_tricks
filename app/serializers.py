@@ -158,6 +158,7 @@ class PaymentMethodSerializer(serializers.ModelSerializer):
 
 
 class PaymentSerializer(serializers.ModelSerializer):
+    
     class Meta:
         model = Payment
         fields = [
@@ -166,6 +167,7 @@ class PaymentSerializer(serializers.ModelSerializer):
             "timestamp",
             "successful",
             "package",
+            "device",
             "user",
             "method",
             "receipt",
@@ -204,6 +206,7 @@ class NoteReadSerializer(serializers.ModelSerializer):
             "file",
             "content",
             "chapter",
+            "is_locked",
             "created_at",
             "updated_at",
         ]
