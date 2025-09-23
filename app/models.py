@@ -100,6 +100,9 @@ class Note(models.Model):
     chapter = models.ForeignKey(
         Chapter, on_delete=models.CASCADE, related_name="notes", null=True, blank=True
     )
+    subject = models.ForeignKey(
+        Subject, on_delete=models.CASCADE, related_name="notes", null=True, blank=True
+    )
     file = models.FileField(
         upload_to="notes/",
         blank=True,

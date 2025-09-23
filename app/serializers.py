@@ -211,6 +211,7 @@ class NoteReadSerializer(serializers.ModelSerializer):
             "file",
             "content",
             "chapter",
+            "subject",
             "is_locked",
             "created_at",
             "updated_at",
@@ -221,6 +222,8 @@ class NoteReadSerializer(serializers.ModelSerializer):
         if not device_id:
             return False
         subject = obj.subject
+        if not subject:
+            return False
         
         return not subject.devices.filter(device_id=device_id).exists() or subject.is_free
 
