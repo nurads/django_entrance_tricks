@@ -196,7 +196,3 @@ ADMIN_INTERFACE = {
     "SHOW_FULL_RESULT_COUNT": True,
     "SHOW_RELATED_OBJECT_BADGES": True,
 }
-
-# Media files configuration
-MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
