@@ -63,7 +63,7 @@ class SubjectSerializer(serializers.ModelSerializer):
 
         if user.is_anonymous:
             return True
-        return not obj.devices.filter(device_id=device_id).exists() or obj.is_free
+        return not obj.devices.filter(device_id=device_id).exists() or not obj.is_free
 
 
 class ChapterSerializer(serializers.ModelSerializer):
