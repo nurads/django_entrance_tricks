@@ -72,6 +72,16 @@ class AuthViewset(viewsets.GenericViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_200_OK)
+    
+    @action(
+        detail=False,
+        methods=["delete"],
+        url_path="me/delete-account",
+        permission_classes=[IsAuthenticated],
+    )
+    def delete_account(self, request, *args, **kwargs):
+        request.user.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class DeviceViewset(viewsets.mixins.CreateModelMixin, viewsets.GenericViewSet):
