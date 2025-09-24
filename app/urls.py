@@ -16,6 +16,7 @@ from .views import (
     delete_account,
     delete_account_success,
     NotificationViewset,
+    FAQViewset,
 )
 
 router = DefaultRouter()
@@ -31,7 +32,8 @@ router.register(r"news", NewsViewset, basename="news")
 router.register(r"notes", NoteViewset, basename="notes")
 router.register(r"videos", VideoViewset, basename="videos")
 router.register(r"notifications", NotificationViewset, basename="notifications")
-urlpatterns = router.urls
+router.register(r"faqs", FAQViewset, basename="faqs")
+urlpatterns = router.urls   
 urlpatterns += [
     path("privacy-policy/", privacy_policy, name="privacy-policy"),
     path("terms-of-service/", terms_of_service, name="terms-of-service"),
