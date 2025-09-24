@@ -93,7 +93,10 @@ class ExamAdmin(admin.ModelAdmin):
         "date",
         "exam_type",
         "is_active",
+        "grades_count",
         "questions_count",
+        "chapter",
+        "devices_count",
     )
     list_filter = ("is_active", "exam_type", "date", "subject__grades")
     search_fields = ("name", "subject__name")
@@ -105,7 +108,16 @@ class ExamAdmin(admin.ModelAdmin):
         return obj.questions.count()
 
     questions_count.short_description = "Questions Count"
+    
+    def grades_count(self, obj):
+        return obj.grades.count()
 
+    grades_count.short_description = "Grades Count"
+
+    def devices_count(self, obj):
+        return obj.devices.count()
+
+    devices_count.short_description = "Devices Count"
 
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
@@ -157,7 +169,7 @@ class ChoiceAdmin(admin.ModelAdmin):
 @admin.register(Note)
 class NoteAdmin(admin.ModelAdmin):
     list_display = ("title", "created_at", "updated_at", "chapter")
-    list_filter = ("created_at", "updated_at")
+    list_filter = ("grades","created_at", "updated_at")
     search_fields = ("title", "content")
     readonly_fields = ("created_at", "updated_at")
     date_hierarchy = "created_at"
@@ -209,7 +221,7 @@ class PackageAdmin(admin.ModelAdmin):
         "subjects_count",
         "users_count",
     )
-    list_filter = ("is_active", "duration_days")
+    list_filter = ("is_active", "duration_days",'grade')
     search_fields = ("name", "description")
     list_editable = ("is_active", "price")
     filter_horizontal = ("exams", "subjects", "users",'devices')

@@ -135,12 +135,15 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
         subject_id = self.request.query_params.get("subject")
         grade_id = self.request.query_params.get("grade")
         exclude_exam_type = self.request.query_params.get("exclude_exam_type")
+        chapter_id = self.request.query_params.get("chapter")
         if exam_type:
             queryset = queryset.filter(exam_type=exam_type)
         if subject_id:
             queryset = queryset.filter(subject=subject_id)
         if grade_id:
             queryset = queryset.filter(grades__in=[grade_id])
+        if chapter_id:
+            queryset = queryset.filter(chapter=chapter_id)
         if exclude_exam_type:
             queryset = queryset.exclude(~Q(exam_type=exclude_exam_type))
         return queryset
@@ -154,6 +157,9 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
             ),
             OpenApiParameter(
                 name="subject", description="Subject ID", required=False, type=str
+            ),
+            OpenApiParameter(
+                name="grade", description="Grade ID", required=False, type=str
             ),
         ],
     )
