@@ -211,8 +211,10 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
         if not device_id:
             return Question.objects.none()
         queryset = Question.objects.filter(
-            exam__devices__device_id=device_id, is_active=True
+            Q(exam__devices__device_id=device_id) | Q(exam__is_free=True)
         )
+        queryset = queryset.filter(is_active=True)
+        
 
         if exam_id:
             queryset = queryset.filter(exam_id=exam_id)
