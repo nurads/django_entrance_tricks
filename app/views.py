@@ -187,16 +187,19 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         exam_id = self.request.query_params.get("exam")
         device_id = self.request.query_params.get("device")
-        if not device_id:
-            return Question.objects.none()
-        queryset = Question.objects.filter(
-            Q(exam__devices__device_id=device_id) | Q(exam__is_free=True)
-        )
+        queryset = super().get_queryset()
         queryset = queryset.filter(is_active=True)
-        
+        if not device_id:
+            return queryset.none()
 
         if exam_id:
             queryset = queryset.filter(exam_id=exam_id)
+        
+        queryset = queryset.filter(
+            Q(exam__devices__device_id=device_id) | Q(exam__is_free=True) | Q(exam__subject__devices__device_id=device_id,exam__exam_type='quiz') | Q(exam__subject__is_free=True,exam__exam_type='quiz')
+        )
+        
+            
         return queryset
 
     @extend_schema(
