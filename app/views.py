@@ -161,43 +161,16 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
             OpenApiParameter(
                 name="grade", description="Grade ID", required=False, type=str
             ),
-        ],
-    )
-    @action(
-        detail=False,
-        methods=["get"],
-        url_path="by-device",
-        serializer_class=FullExamSerializer,
-    )
-    def get_exams_by_device(self, request, *args, **kwargs):
-        device_id = request.query_params.get("device")
-
-        if device_id:
-            queryset = (
-                Exam.objects.filter(devices__device_id=device_id, is_active=True)
-                .prefetch_related("questions")
-                .prefetch_related("questions__choices")
-            )
-
-        else:
-            queryset = Exam.objects.none()
-
-        serializer = self.get_serializer(queryset, many=True)
-
-        return Response(serializer.data)
-    
-    @extend_schema(
-        summary="Get exams by device",
-        description="Get exam by device",
-        parameters=[
             OpenApiParameter(
-                name="device", description="Device ID", required=True, type=str
+                name="chapter", description="Chapter ID", required=False, type=str
             ),
             OpenApiParameter(
-                name="exam_type", description="Exam Type", required=True, type=str
+                name="exam_type", description="Exam Type", required=False, type=str
             ),
         ],
     )
+
+
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 

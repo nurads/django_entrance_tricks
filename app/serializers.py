@@ -56,20 +56,12 @@ class SubjectSerializer(serializers.ModelSerializer):
         ]
 
     def get_is_locked(self, obj):
-        user = self.context.get("request").user
         device_id = self.context.get("request").query_params.get("device")
         if not device_id:
             return True
+        return not (obj.devices.filter(device_id=device_id).exists() or obj.is_free)
         
-        print(obj.is_free)
-
-        if user.is_anonymous:
-            return not obj.is_free
-        
-        if not obj.devices.filter(device_id=device_id).exists():
-            return not obj.is_free
-        
-        return False
+       
 
 
 class ChapterSerializer(serializers.ModelSerializer):
@@ -103,19 +95,16 @@ class ExamSerializer(serializers.ModelSerializer):
         ]
 
     def get_is_locked(self, obj):
-        user = self.context.get("request").user
         device_id = self.context.get("request").query_params.get("device")
         if not device_id:
-            return True
+            return 
         
-        if not obj.devices.filter(device_id=device_id).exists():
+        if obj.exam_type=='quiz':
             subject = obj.subject
-            if subject and not subject.devices.filter(device_id=device_id).exists() and obj.type=='quiz':
-                return not (subject.is_free | obj.is_free)
-            return not obj.is_free
-        
-        
-        return False
+            
+            return not (subject.is_free | obj.is_free | subject.devices.filter(device_id=device_id).exists())
+
+        return not (obj.devices.filter(device_id=device_id).exists() | obj.is_free)
 
 class PackageSerializer(serializers.ModelSerializer):
     # subjects = SubjectSerializer(many=True, read_only=True)
@@ -143,7 +132,7 @@ class PackageSerializer(serializers.ModelSerializer):
             return True
         if not device:
             return True
-        return not obj.devices.filter(device_id=device).exists() or obj.price == 0
+        return not (obj.devices.filter(device_id=device).exists() or obj.price == 0)
 
 class QuestionSerializer(serializers.ModelSerializer):
     choices = ChoiceSerializer(many=True, read_only=True)
@@ -239,12 +228,12 @@ class NoteReadSerializer(serializers.ModelSerializer):
         if not device_id:
             return True
         subject = obj.subject
+        
         if not subject:
             return True
         
-        if not subject.devices.filter(device_id=device_id).exists():
-            return not subject.is_free
-        return False
+        return  not (subject.devices.filter(device_id=device_id).exists() or subject.is_free)
+            
 
 class VideoReadSerializer(serializers.ModelSerializer):
     
@@ -256,20 +245,22 @@ class VideoReadSerializer(serializers.ModelSerializer):
             return None
         
         subject = obj.subject
-        if not subject.devices.filter(device_id=device_id).exists() and not subject.is_free:
+        if not (subject.devices.filter(device_id=device_id).exists() or subject.is_free): # Thanks Demorgan's laws
             return None
-        
+    
         request = self.context.get("request")
         return request.build_absolute_uri(obj.file.url)
     
     def get_is_locked(self, obj):
         device_id = self.context.get("request").query_params.get("device")
         if not device_id:
-            return False
+            return True
         subject = obj.subject
-        if not subject.devices.filter(device_id=device_id).exists():
-            return not subject.is_free
-        return  False
+        
+        if not subject:
+            return True
+        
+        return  not (subject.devices.filter(device_id=device_id).exists() or subject.is_free)
     
           
     
