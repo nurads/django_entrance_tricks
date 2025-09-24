@@ -67,7 +67,7 @@ class SubjectAdmin(admin.ModelAdmin):
     list_filter = ("is_active", "grades")
     search_fields = ("name", "description")
     list_editable = ("is_active",)
-    filter_horizontal = ("devices",)
+    filter_horizontal = ("devices","grades")
 
     def exams_count(self, obj):
         return obj.exams.count()
@@ -212,7 +212,7 @@ class PackageAdmin(admin.ModelAdmin):
     list_filter = ("is_active", "duration_days")
     search_fields = ("name", "description")
     list_editable = ("is_active", "price")
-    filter_horizontal = ("exams", "subjects", "users")
+    filter_horizontal = ("exams", "subjects", "users",'devices')
 
     def exams_count(self, obj):
         return obj.exams.count()
