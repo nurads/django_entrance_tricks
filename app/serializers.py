@@ -107,8 +107,14 @@ class ExamSerializer(serializers.ModelSerializer):
         device_id = self.context.get("request").query_params.get("device")
         if not device_id:
             return True
+        
         if not obj.devices.filter(device_id=device_id).exists():
+            subject = obj.subject
+            if subject and not subject.devices.filter(device_id=device_id).exists() and obj.type=='quiz':
+                return not (subject.is_free | obj.is_free)
             return not obj.is_free
+        
+        
         return False
 
 class PackageSerializer(serializers.ModelSerializer):
