@@ -23,7 +23,7 @@ from .models import (
     Video,
     FAQ,
     Notification,
-    )
+)
 from .serializers import (
     ExamSerializer,
     FullExamSerializer,
@@ -128,7 +128,7 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ["date", "name"]
     ordering = ["-date"]
     pagination_class = None  # Disable pagination for simplicity
-    
+
     def get_queryset(self):
         queryset = super().get_queryset()
         exam_type = self.request.query_params.get("exam_type")
@@ -169,8 +169,6 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
             ),
         ],
     )
-
-
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
@@ -194,12 +192,14 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
 
         if exam_id:
             queryset = queryset.filter(exam_id=exam_id)
-        
+
         queryset = queryset.filter(
-            Q(exam__devices__device_id=device_id) | Q(exam__is_free=True) | Q(exam__subject__devices__device_id=device_id,exam__exam_type='quiz') | Q(exam__subject__is_free=True,exam__exam_type='quiz')
+            Q(exam__devices__device_id=device_id)
+            | Q(exam__is_free=True)
+            | Q(exam__subject__devices__device_id=device_id, exam__exam_type="quiz")
+            | Q(exam__subject__is_free=True, exam__exam_type="quiz")
         )
-        
-            
+
         return queryset
 
     @extend_schema(
@@ -255,7 +255,7 @@ class NewsViewset(viewsets.mixins.ListModelMixin, viewsets.GenericViewSet):
     filterset_fields = ["category", "is_active"]
     search_fields = ["title", "content"]
     ordering_fields = ["created_at"]
-    ordering = ["-created_at"]
+    ordering = ["created_at"]
     pagination_class = None  # Disable pagination for simplicity
 
 
@@ -315,7 +315,7 @@ class VideoViewset(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         device_id = self.request.query_params.get("device")
-        
+
         chapter_id = self.request.query_params.get("chapter")
         subject_id = self.request.query_params.get("subject")
         queryset = super().get_queryset()
@@ -327,8 +327,7 @@ class VideoViewset(viewsets.ReadOnlyModelViewSet):
         if subject_id:
             queryset = queryset.filter(subject=subject_id)
         return queryset
-    
-    
+
     @extend_schema(
         summary="Get videos by device",
         description="Get videos by device",
@@ -356,13 +355,15 @@ class FAQViewset(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ["created_at"]
     ordering = ["-created_at"]
     pagination_class = None  # Disable pagination for simplicity
-    
-    
+
+
 def privacy_policy(request):
     return render(request, "app/privacy_policy.html")
 
+
 def terms_of_service(request):
     return render(request, "app/tos.html")
+
 
 @csrf_protect
 @require_http_methods(["GET", "POST"])
@@ -370,37 +371,41 @@ def delete_account(request):
     if request.method == "POST":
         phone_number = request.POST.get("phone_number", "").strip()
         confirmation = request.POST.get("confirmation", "").strip()
-        
+
         if not phone_number:
             messages.error(request, "Phone number is required.")
             return render(request, "app/delete_account.html")
-        
+
         if confirmation.lower() != "delete":
             messages.error(request, "Please type 'DELETE' to confirm account deletion.")
             return render(request, "app/delete_account.html")
-        
+
         try:
             # Find the user by phone number
             user = User.objects.get(phone_number=phone_number)
-            
+
             # Delete the user account
             user_name = user.first_name
             user.delete()
-            
+
             messages.success(
-                request, 
-                f"Account for {user_name} (phone: {phone_number}) has been successfully deleted."
+                request,
+                f"Account for {user_name} (phone: {phone_number}) has been successfully deleted.",
             )
             return redirect("delete-account-success")
-            
+
         except User.DoesNotExist:
             messages.error(request, "No account found with this phone number.")
             return render(request, "app/delete_account.html")
         except Exception as e:
-            messages.error(request, "An error occurred while deleting the account. Please try again.")
+            messages.error(
+                request,
+                "An error occurred while deleting the account. Please try again.",
+            )
             return render(request, "app/delete_account.html")
-    
+
     return render(request, "app/delete_account.html")
+
 
 def delete_account_success(request):
     return render(request, "app/delete_account_success.html")
@@ -415,7 +420,7 @@ class NotificationViewset(viewsets.ModelViewSet):
     ordering_fields = ["created_at"]
     ordering = ["-created_at"]
     pagination_class = None  # Disable pagination for simplicity
-    
+
     def get_queryset(self):
         user = self.request.user
         return Notification.objects.filter(Q(user=user) | Q(type="system"))
