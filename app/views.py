@@ -255,8 +255,15 @@ class NewsViewset(viewsets.mixins.ListModelMixin, viewsets.GenericViewSet):
     filterset_fields = ["category", "is_active"]
     search_fields = ["title", "content"]
     ordering_fields = ["created_at"]
-    ordering = ["created_at"]
+    ordering = ["-created_at"]
     pagination_class = None  # Disable pagination for simplicity
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        category = self.request.query_params.get("category")
+        if category:
+            queryset = queryset.filter(category=category)
+        return queryset.order_by("-created_at")
 
 
 class NoteViewset(viewsets.ReadOnlyModelViewSet):
