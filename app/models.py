@@ -28,6 +28,9 @@ class Subject(models.Model):
 
     def __str__(self):
         return self.name
+    
+    class Meta:
+        ordering = ["-created_at"]
 
 
 class Chapter(models.Model):
@@ -69,6 +72,9 @@ class Exam(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        ordering = ["-created_at"]
+
     def __str__(self):
         return self.name
 
@@ -78,6 +84,10 @@ class Question(models.Model):
     image = models.ImageField(upload_to="questions/", blank=True, null=True)
     content = models.TextField()
     is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
 
     def __str__(self):
         return self.content[:50]  # Return first 50 characters of the question content
@@ -115,6 +125,9 @@ class Note(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        ordering = ["-created_at"]
+
     def __str__(self):
         return self.title
 
@@ -135,6 +148,9 @@ class Video(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        ordering = ["-created_at"]
+
     def __str__(self):
         return self.title
 
@@ -146,6 +162,9 @@ class News(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     category = models.CharField(max_length=255, default="general")
     is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["-created_at"]
 
     def __str__(self):
         return self.title
@@ -166,6 +185,10 @@ class Package(models.Model):
         "account.Device", related_name="packages", blank=True
     )
     is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
 
     def __str__(self):
         return self.name
@@ -177,6 +200,9 @@ class PaymentMethod(models.Model):
     account_number = models.CharField(max_length=255)
     account_name = models.CharField(max_length=255)
     is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        ordering = ["-created_at"]
 
     def __str__(self):
         return f"{self.bank_name} - {self.account_name}"
@@ -200,6 +226,9 @@ class Payment(models.Model):
     successful = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        ordering = ["-created_at"]
+
     def __str__(self):
         return f"Payment of {self.amount} by {self.user}"
 
@@ -222,6 +251,9 @@ class Notification(models.Model):
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        ordering = ["-created_at"]
+
     def __str__(self):
         return f"Notification for {self.user}: {self.title}"
 
@@ -233,6 +265,9 @@ class FAQ(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
 
     def __str__(self):
         return self.question

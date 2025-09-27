@@ -25,7 +25,7 @@ class UserAdmin(BaseUserAdmin):
         (None, {"fields": ("phone_number", "password")}),
         (
             "Personal info",
-            {"fields": ("first_name", "last_name", "email", "profile_pic")},
+            {"fields": ("first_name", "last_name", "email", "profile_pic", "devices")},
         ),
         (
             "Permissions",
