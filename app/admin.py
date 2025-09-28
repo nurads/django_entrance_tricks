@@ -173,6 +173,9 @@ class NoteAdmin(admin.ModelAdmin):
     search_fields = ("title", "content")
     readonly_fields = ("created_at", "updated_at")
     date_hierarchy = "created_at"
+    
+    
+    filter_horizontal = ("grades",)
 
 
 @admin.register(Chapter)

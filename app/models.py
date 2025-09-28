@@ -117,7 +117,8 @@ class Note(models.Model):
     grades = models.ManyToManyField(Grade, related_name="notes", blank=True)
     file = models.FileField(
         upload_to="notes/",
-        blank=True,
+        blank=False,
+        
         null=True,
         validators=[validators.FileExtensionValidator(["pdf"])],
     )
@@ -135,7 +136,7 @@ class Note(models.Model):
 class Video(models.Model):
     title = models.CharField(max_length=255)
     thumbnail = models.ImageField(upload_to="videos/", blank=True, null=True)
-    file = models.FileField(upload_to="videos/")
+    file = models.FileField(upload_to="videos/", blank=False, null=False)
     subject = models.ForeignKey(
         Subject, on_delete=models.CASCADE, related_name="videos"
     )

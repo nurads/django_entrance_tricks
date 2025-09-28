@@ -267,7 +267,7 @@ class NewsViewset(viewsets.mixins.ListModelMixin, viewsets.GenericViewSet):
 
 
 class NoteViewset(viewsets.ReadOnlyModelViewSet):
-    queryset = Note.objects.filter(file__isnull=False)
+    queryset = Note.objects.filter(file__isnull=False).exclude(file="")
     serializer_class = NoteReadSerializer
     filterset_fields = ["chapter", "is_active"]
     search_fields = ["title", "content"]
@@ -282,14 +282,14 @@ class NoteViewset(viewsets.ReadOnlyModelViewSet):
         grade_id = self.request.query_params.get("grade")
         device_id = self.request.query_params.get("device")
         if not device_id:
-            return Note.objects.none()
-
+            return queryset.none()
         if chapter_id:
             queryset = queryset.filter(chapter_id=chapter_id)
         if subject_id:
             queryset = queryset.filter(chapter__subject_id=subject_id)
         if grade_id:
             queryset = queryset.filter(grades__in=[grade_id])
+        # queryset = queryset.filter(file__isnull=False)
         return queryset
 
     @extend_schema(
