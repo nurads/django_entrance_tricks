@@ -267,7 +267,7 @@ class NewsViewset(viewsets.mixins.ListModelMixin, viewsets.GenericViewSet):
 
 
 class NoteViewset(viewsets.ReadOnlyModelViewSet):
-    queryset = Note.objects.filter()
+    queryset = Note.objects.filter(file__isnull=False)
     serializer_class = NoteReadSerializer
     filterset_fields = ["chapter", "is_active"]
     search_fields = ["title", "content"]
