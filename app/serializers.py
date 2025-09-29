@@ -166,7 +166,6 @@ class PaymentMethodSerializer(serializers.ModelSerializer):
 class PaymentSerializer(serializers.ModelSerializer):
     from auth.models import Device
     user=serializers.HiddenField(default=serializers.CurrentUserDefault())
-    
     device = serializers.SlugRelatedField(slug_field="device_id",queryset=Device.objects.all()) 
     receipt = serializers.FileField(required=True,allow_empty_file=False)
     

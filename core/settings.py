@@ -90,7 +90,7 @@ DATABASES = {
         "CONN_MAX_AGE": None,
         "OPTIONS": parse_qs(postgres_url.query),
     },
-    "dev": {
+    "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
     },
@@ -129,7 +129,7 @@ USE_TZ = True
 
 
 STATIC_URL = os.getenv("DJANGO_STATIC_URL", "static/")
-STATIC_ROOT = os.getenv("DJANGO_STATIC_ROOT", "medias")
+STATIC_ROOT = os.getenv("DJANGO_STATIC_ROOT", "static")
 MEDIA_URL = os.getenv("DJANGO_MEDIA_URL", "media/")
 MEDIA_ROOT = os.getenv("DJANGO_MEDIA_ROOT", "medias")
 

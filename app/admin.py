@@ -35,6 +35,7 @@ class GradeAdmin(admin.ModelAdmin):
     search_fields = ("name",)
     list_editable = ("is_active",)
     actions = ["activate_grades", "deactivate_grades"]
+    readonly_fields = ("users",)
 
     def subjects_count(self, obj):
         return obj.subjects.count()
@@ -228,6 +229,7 @@ class PackageAdmin(admin.ModelAdmin):
     search_fields = ("name", "description")
     list_editable = ("is_active", "price")
     filter_horizontal = ("exams", "subjects", "users",'devices')
+    readonly_fields = ("users",)
 
     def exams_count(self, obj):
         return obj.exams.count()
