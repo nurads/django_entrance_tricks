@@ -238,15 +238,19 @@ class VideoReadSerializer(serializers.ModelSerializer):
     
     file = serializers.SerializerMethodField()
     is_locked = serializers.SerializerMethodField()
+    
     def get_file(self, obj):
         device_id = self.context.get("request").query_params.get("device")
         if not device_id:
             return None
         
         subject = obj.subject
-        if not (subject.devices.filter(device_id=device_id).exists() or subject.is_free): # Thanks Demorgan's laws
+        if not subject:
             return None
-    
+            
+        if not (subject.devices.filter(device_id=device_id).exists() or subject.is_free):
+            return None
+
         request = self.context.get("request")
         return request.build_absolute_uri(obj.file.url)
     
@@ -259,9 +263,7 @@ class VideoReadSerializer(serializers.ModelSerializer):
         if not subject:
             return True
         
-        return  not (subject.devices.filter(device_id=device_id).exists() or subject.is_free)
-    
-          
+        return not (subject.devices.filter(device_id=device_id).exists() or subject.is_free)
     
     class Meta:
         model = Video

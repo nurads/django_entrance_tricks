@@ -325,6 +325,7 @@ class VideoViewset(viewsets.ReadOnlyModelViewSet):
 
         chapter_id = self.request.query_params.get("chapter")
         subject_id = self.request.query_params.get("subject")
+        grade_id = self.request.query_params.get("grade")
         queryset = super().get_queryset()
         if not device_id:
             return queryset.none()
@@ -333,6 +334,8 @@ class VideoViewset(viewsets.ReadOnlyModelViewSet):
             queryset = queryset.filter(chapter=chapter_id)
         if subject_id:
             queryset = queryset.filter(subject=subject_id)
+        if grade_id:
+            queryset = queryset.filter(subject__grades__in=[grade_id])
         return queryset
 
     @extend_schema(

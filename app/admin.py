@@ -104,6 +104,7 @@ class ExamAdmin(admin.ModelAdmin):
     list_editable = ("is_active",)
     date_hierarchy = "date"
     filter_horizontal = ("devices",)
+    raw_id_fields = ("subject","chapter")
 
     def questions_count(self, obj):
         return obj.questions.count()
@@ -174,6 +175,7 @@ class NoteAdmin(admin.ModelAdmin):
     search_fields = ("title", "content")
     readonly_fields = ("created_at", "updated_at")
     date_hierarchy = "created_at"
+    raw_id_fields = ("chapter","subject")
     
     
     filter_horizontal = ("grades",)
@@ -185,7 +187,7 @@ class ChapterAdmin(admin.ModelAdmin):
     list_filter = ("is_active", "subject__grades")
     search_fields = ("name", "description", "subject__name")
     list_editable = ("is_active",)
-
+    raw_id_fields = ("subject",)
 
 @admin.register(Video)
 class VideoAdmin(admin.ModelAdmin):
@@ -193,6 +195,7 @@ class VideoAdmin(admin.ModelAdmin):
     list_filter = ("is_active", "subject__grades")
     search_fields = ("title", "subject__name")
     list_editable = ("is_active",)
+    raw_id_fields = ("chapter","subject")
 
     def file_preview(self, obj):
         if obj.file:
