@@ -4,14 +4,14 @@ Requires=app.socket
 After=network.target
 
 [Service]
-Type=notify
+Type=exec
 
 User=root
 Group=www-data
 
-RuntimeDirectory=/home/root/app
-WorkingDirectory=/home/root/app
-ExecStart=env/bin/gunicorn core.asgi:app -c config/gunicorn.conf.py
+RuntimeDirectory=/root/app
+WorkingDirectory=/root/app
+ExecStart=/root/app/env/bin/gunicorn core.asgi:app -c config/gunicorn.conf.py
 ExecReload=/bin/kill -s HUP $MAINPID
 KillMode=mixed
 TimeoutStopSec=5

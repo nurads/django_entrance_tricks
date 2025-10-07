@@ -163,3 +163,8 @@ cython_debug/
 tmp/**
 temp/
 medias/
+*.pem
+*.key
+*.crt
+*.csr
+*.key
