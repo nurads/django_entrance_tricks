@@ -7,7 +7,8 @@ workers = 3
 bind = "unix:/run/app.sock"
 
 reload = True
-accesslog = errorlog = "/var/log/gunicorn/entrancetricks.log"
+accesslog = "/var/log/gunicorn/entrancetricks.log"
+errorlog = "/var/log/gunicorn/error_entrancetricks.log"
 
 capture_output = True
 
