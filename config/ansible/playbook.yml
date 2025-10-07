@@ -72,6 +72,9 @@
         force: true
         src: ../api.entrancetricks.com.crt
         dest: /etc/ssl/certs/api.entrancetricks.com.crt
+    - name: Upload ssl certificate private key
+      become: true
+      tags: [installation]
       ansible.builtin.copy:
         force: true
         src: ../api.entrancetricks.com.pem
