@@ -1,6 +1,6 @@
+from django.contrib import messages
 from django.db.models.signals import m2m_changed, post_save
 from django.dispatch import Signal, receiver
-from django.contrib import messages
 
 from .models import Package, Payment
 
@@ -34,23 +34,23 @@ def handle_payment_approval(sender, user, package, amount, payment, **kwargs):
     try:
         # Add user to the package
         package.users.add(user)
-        
+
         # If there's a device associated with the payment, add it to the package as well
         if payment.device:
             package.devices.add(payment.device)
-            
+
             # Add device to all subjects in the package
             for subject in package.subjects.all():
                 subject.devices.add(payment.device)
-            
+
             # Add device to all exams in the package
             for exam in package.exams.all():
                 exam.devices.add(payment.device)
-        
-        print(f"User {user.phone_number} has been added to package '{package.name}' after payment approval.")
-        
-    
-        
+
+        print(
+            f"User {user.phone_number} has been added to package '{package.name}' after payment approval."
+        )
+
     except Exception as e:
         print(f"Error adding user to package after payment approval: {str(e)}")
         # In a production environment, you might want to log this error

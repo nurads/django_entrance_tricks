@@ -39,7 +39,7 @@ class Command(BaseCommand):
         action = options["action"]
 
         self.stdout.write(
-            self.style.SUCCESS(f"Django Entrance Tricks - Database Seeding")
+            self.style.SUCCESS("Django Entrance Tricks - Database Seeding")
         )
         self.stdout.write("=" * 50)
 

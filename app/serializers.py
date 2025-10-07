@@ -3,20 +3,20 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from .models import (
+    FAQ,
     Chapter,
     Choice,
     Exam,
     Grade,
     News,
     Note,
+    Notification,
     Package,
     Payment,
     PaymentMethod,
     Question,
     Subject,
     Video,
-    FAQ,
-    Notification,
 )
 
 
@@ -52,7 +52,7 @@ class SubjectSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
             "is_locked",
-            'icon',
+            "icon",
         ]
 
     def get_is_locked(self, obj):
@@ -60,18 +60,12 @@ class SubjectSerializer(serializers.ModelSerializer):
         if not device_id:
             return True
         return not (obj.devices.filter(device_id=device_id).exists() or obj.is_free)
-        
-       
 
 
 class ChapterSerializer(serializers.ModelSerializer):
     class Meta:
         model = Chapter
         fields = ["id", "title", "chapter_number", "description", "subject"]
-
-
-
-
 
 
 class ExamSerializer(serializers.ModelSerializer):
@@ -97,14 +91,19 @@ class ExamSerializer(serializers.ModelSerializer):
     def get_is_locked(self, obj):
         device_id = self.context.get("request").query_params.get("device")
         if not device_id:
-            return 
-        
-        if obj.exam_type=='quiz':
+            return
+
+        if obj.exam_type == "quiz":
             subject = obj.subject
-            
-            return not (subject.is_free | obj.is_free | subject.devices.filter(device_id=device_id).exists())
+
+            return not (
+                subject.is_free
+                | obj.is_free
+                | subject.devices.filter(device_id=device_id).exists()
+            )
 
         return not (obj.devices.filter(device_id=device_id).exists() | obj.is_free)
+
 
 class PackageSerializer(serializers.ModelSerializer):
     # subjects = SubjectSerializer(many=True, read_only=True)
@@ -133,6 +132,7 @@ class PackageSerializer(serializers.ModelSerializer):
         if not device:
             return True
         return not (obj.devices.filter(device_id=device).exists() or obj.price == 0)
+
 
 class QuestionSerializer(serializers.ModelSerializer):
     choices = ChoiceSerializer(many=True, read_only=True)
@@ -165,10 +165,13 @@ class PaymentMethodSerializer(serializers.ModelSerializer):
 
 class PaymentSerializer(serializers.ModelSerializer):
     from auth.models import Device
-    user=serializers.HiddenField(default=serializers.CurrentUserDefault())
-    device = serializers.SlugRelatedField(slug_field="device_id",queryset=Device.objects.all()) 
-    receipt = serializers.FileField(required=True,allow_empty_file=False)
-    
+
+    user = serializers.HiddenField(default=serializers.CurrentUserDefault())
+    device = serializers.SlugRelatedField(
+        slug_field="device_id", queryset=Device.objects.all()
+    )
+    receipt = serializers.FileField(required=True, allow_empty_file=False)
+
     class Meta:
         model = Payment
         fields = [
@@ -202,7 +205,7 @@ class NewsSerializer(serializers.ModelSerializer):
 class NoteReadSerializer(serializers.ModelSerializer):
     content = serializers.SerializerMethodField()
     file = serializers.FileField(read_only=True)
-    is_locked= serializers.SerializerMethodField()
+    is_locked = serializers.SerializerMethodField()
 
     def get_content(self, obj):
 
@@ -221,50 +224,56 @@ class NoteReadSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
-        
-    def get_is_locked(self,obj):
-        device_id = self.context.get("request").query_params.get("device")
-        if not device_id:
-            return True
-        subject = obj.subject
-        
-        if not subject:
-            return True
-        
-        return  not (subject.devices.filter(device_id=device_id).exists() or subject.is_free)
-            
 
-class VideoReadSerializer(serializers.ModelSerializer):
-    
-    file = serializers.SerializerMethodField()
-    is_locked = serializers.SerializerMethodField()
-    
-    def get_file(self, obj):
-        device_id = self.context.get("request").query_params.get("device")
-        if not device_id:
-            return None
-        
-        subject = obj.subject
-        if not subject:
-            return None
-            
-        if not (subject.devices.filter(device_id=device_id).exists() or subject.is_free):
-            return None
-
-        request = self.context.get("request")
-        return request.build_absolute_uri(obj.file.url)
-    
     def get_is_locked(self, obj):
         device_id = self.context.get("request").query_params.get("device")
         if not device_id:
             return True
         subject = obj.subject
-        
+
         if not subject:
             return True
-        
-        return not (subject.devices.filter(device_id=device_id).exists() or subject.is_free)
-    
+
+        return not (
+            subject.devices.filter(device_id=device_id).exists() or subject.is_free
+        )
+
+
+class VideoReadSerializer(serializers.ModelSerializer):
+
+    file = serializers.SerializerMethodField()
+    is_locked = serializers.SerializerMethodField()
+
+    def get_file(self, obj):
+        device_id = self.context.get("request").query_params.get("device")
+        if not device_id:
+            return None
+
+        subject = obj.subject
+        if not subject:
+            return None
+
+        if not (
+            subject.devices.filter(device_id=device_id).exists() or subject.is_free
+        ):
+            return None
+
+        request = self.context.get("request")
+        return request.build_absolute_uri(obj.file.url)
+
+    def get_is_locked(self, obj):
+        device_id = self.context.get("request").query_params.get("device")
+        if not device_id:
+            return True
+        subject = obj.subject
+
+        if not subject:
+            return True
+
+        return not (
+            subject.devices.filter(device_id=device_id).exists() or subject.is_free
+        )
+
     class Meta:
         model = Video
         fields = [
@@ -285,8 +294,8 @@ class FAQSerializer(serializers.ModelSerializer):
     class Meta:
         model = FAQ
         fields = ["id", "question", "answer"]
-        
-        
+
+
 class NotificationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Notification

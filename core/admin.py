@@ -8,6 +8,21 @@ from django.urls import path
 from django.utils import timezone
 from django.utils.html import format_html
 
+from app.admin import (
+    ChapterAdmin,
+    ChoiceAdmin,
+    ChoiceInline,
+    ExamAdmin,
+    GradeAdmin,
+    NewsAdmin,
+    NoteAdmin,
+    PackageAdmin,
+    PaymentAdmin,
+    PaymentMethodAdmin,
+    QuestionAdmin,
+    SubjectAdmin,
+    VideoAdmin,
+)
 from app.models import (
     Chapter,
     Choice,
@@ -22,6 +37,9 @@ from app.models import (
     Subject,
     Video,
 )
+
+# Register all models with the custom admin site
+from auth.admin import DeviceAdmin, UserAdmin
 from auth.models import Device, User
 
 
@@ -59,25 +77,6 @@ class CustomAdminSite(AdminSite):
 
 # Create custom admin site instance
 admin_site = CustomAdminSite(name="custom_admin")
-
-from app.admin import (
-    ChapterAdmin,
-    ChoiceAdmin,
-    ChoiceInline,
-    ExamAdmin,
-    GradeAdmin,
-    NewsAdmin,
-    NoteAdmin,
-    PackageAdmin,
-    PaymentAdmin,
-    PaymentMethodAdmin,
-    QuestionAdmin,
-    SubjectAdmin,
-    VideoAdmin,
-)
-
-# Register all models with the custom admin site
-from auth.admin import DeviceAdmin, UserAdmin
 
 # Register auth models
 admin_site.register(User, UserAdmin)

@@ -5,20 +5,20 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from .models import (
+    FAQ,
     Chapter,
     Choice,
     Exam,
     Grade,
     News,
     Note,
+    Notification,
     Package,
     Payment,
     PaymentMethod,
     Question,
     Subject,
     Video,
-    FAQ,
-    Notification,
 )
 
 
@@ -68,7 +68,7 @@ class SubjectAdmin(admin.ModelAdmin):
     list_filter = ("is_active", "grades")
     search_fields = ("name", "description")
     list_editable = ("is_active",)
-    filter_horizontal = ("devices","grades")
+    filter_horizontal = ("devices", "grades")
 
     def exams_count(self, obj):
         return obj.exams.count()
@@ -104,13 +104,13 @@ class ExamAdmin(admin.ModelAdmin):
     list_editable = ("is_active",)
     date_hierarchy = "date"
     filter_horizontal = ("devices",)
-    raw_id_fields = ("subject","chapter")
+    raw_id_fields = ("subject", "chapter")
 
     def questions_count(self, obj):
         return obj.questions.count()
 
     questions_count.short_description = "Questions Count"
-    
+
     def grades_count(self, obj):
         return obj.grades.count()
 
@@ -120,6 +120,7 @@ class ExamAdmin(admin.ModelAdmin):
         return obj.devices.count()
 
     devices_count.short_description = "Devices Count"
+
 
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
@@ -171,13 +172,12 @@ class ChoiceAdmin(admin.ModelAdmin):
 @admin.register(Note)
 class NoteAdmin(admin.ModelAdmin):
     list_display = ("title", "created_at", "updated_at", "chapter")
-    list_filter = ("grades","created_at", "updated_at")
+    list_filter = ("grades", "created_at", "updated_at")
     search_fields = ("title", "content")
     readonly_fields = ("created_at", "updated_at")
     date_hierarchy = "created_at"
-    raw_id_fields = ("chapter","subject")
-    
-    
+    raw_id_fields = ("chapter", "subject")
+
     filter_horizontal = ("grades",)
 
 
@@ -189,13 +189,14 @@ class ChapterAdmin(admin.ModelAdmin):
     list_editable = ("is_active",)
     raw_id_fields = ("subject",)
 
+
 @admin.register(Video)
 class VideoAdmin(admin.ModelAdmin):
     list_display = ("title", "subject", "is_active", "file_preview")
     list_filter = ("is_active", "subject__grades")
     search_fields = ("title", "subject__name")
     list_editable = ("is_active",)
-    raw_id_fields = ("chapter","subject")
+    raw_id_fields = ("chapter", "subject")
 
     def file_preview(self, obj):
         if obj.file:
@@ -228,10 +229,10 @@ class PackageAdmin(admin.ModelAdmin):
         "subjects_count",
         "users_count",
     )
-    list_filter = ("is_active", "duration_days",'grade')
+    list_filter = ("is_active", "duration_days", "grade")
     search_fields = ("name", "description")
     list_editable = ("is_active", "price")
-    filter_horizontal = ("exams", "subjects", "users",'devices')
+    filter_horizontal = ("exams", "subjects", "users", "devices")
     readonly_fields = ("users",)
 
     def exams_count(self, obj):
@@ -299,40 +300,44 @@ class PaymentAdmin(admin.ModelAdmin):
     def approve_payments(self, request, queryset):
         from django.db.models.signals import post_save
         from django.dispatch import Signal
-        
+
         # Import the signal from signals.py
         from .signals import payment_successful
-        
+
         approved_count = 0
         for payment in queryset:
-            if not payment.successful:  # Only approve payments that aren't already successful
+            if (
+                not payment.successful
+            ):  # Only approve payments that aren't already successful
                 payment.successful = True
                 payment.save()
-                
+
                 # Send the signal to add user to package content
                 payment_successful.send(
                     sender=Payment,
                     user=payment.user,
                     package=payment.package,
                     amount=payment.amount,
-                    payment=payment
+                    payment=payment,
                 )
                 approved_count += 1
-        
+
         if approved_count > 0:
             self.message_user(
-                request, 
+                request,
                 f"{approved_count} payments were successfully approved and users added to package content.",
-                messages.SUCCESS
+                messages.SUCCESS,
             )
         else:
             self.message_user(
                 request,
                 "No payments were approved. All selected payments are already successful.",
-                messages.WARNING
+                messages.WARNING,
             )
 
-    approve_payments.short_description = "Approve selected payments and add users to package content"
+    approve_payments.short_description = (
+        "Approve selected payments and add users to package content"
+    )
 
     def mark_payments_successful(self, request, queryset):
         updated = queryset.update(successful=True)
@@ -347,14 +352,13 @@ class PaymentAdmin(admin.ModelAdmin):
     mark_payments_failed.short_description = "Mark selected payments as failed"
 
 
-
 @admin.register(FAQ)
 class FAQAdmin(admin.ModelAdmin):
     list_display = ("question", "answer")
     search_fields = ("question", "answer")
     list_editable = ("answer",)
-    
-    
+
+
 @admin.register(Notification)
 class NotificationAdmin(admin.ModelAdmin):
     list_display = ("title", "message", "type", "is_read", "created_at")

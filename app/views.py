@@ -1,43 +1,44 @@
-from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import viewsets
-from rest_framework.decorators import action
-from rest_framework.response import Response
-from django.shortcuts import render, redirect
-from django.db.models import Q
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.views.decorators.http import require_http_methods
+from django.db.models import Q
+from django.shortcuts import redirect, render
 from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.http import require_http_methods
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import viewsets
+from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
 from .models import (
+    FAQ,
     Exam,
     Grade,
     News,
+    Note,
+    Notification,
     Package,
     Payment,
     PaymentMethod,
     Question,
     Subject,
-    Note,
     Video,
-    FAQ,
-    Notification,
 )
 from .serializers import (
     ExamSerializer,
+    FAQSerializer,
     FullExamSerializer,
     GradeSerializer,
     NewsSerializer,
+    NoteReadSerializer,
+    NotificationSerializer,
     PackageSerializer,
     PaymentMethodSerializer,
     PaymentSerializer,
     QuestionSerializer,
     SubjectSerializer,
-    NoteReadSerializer,
     VideoReadSerializer,
-    FAQSerializer,
-    NotificationSerializer,
 )
 
 User = get_user_model()

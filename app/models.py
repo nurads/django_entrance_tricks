@@ -1,5 +1,5 @@
-from django.db import models
 from django.core import validators
+from django.db import models
 
 
 # Create your models here.
@@ -28,7 +28,7 @@ class Subject(models.Model):
 
     def __str__(self):
         return self.name
-    
+
     class Meta:
         ordering = ["-created_at"]
 
@@ -52,18 +52,30 @@ class Chapter(models.Model):
         ordering = ["chapter_number"]
         unique_together = ["subject", "chapter_number"]
 
+
 class Exam(models.Model):
     name = models.CharField(max_length=255)
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="exams")
-    chapter = models.ForeignKey(Chapter, on_delete=models.CASCADE, related_name="exams", null=True, blank=True)
+    chapter = models.ForeignKey(
+        Chapter, on_delete=models.CASCADE, related_name="exams", null=True, blank=True
+    )
     grades = models.ManyToManyField(Grade, related_name="exams", blank=True)
     date = models.DateField()
-    exam_type = models.CharField(max_length=255,choices=[('model_exam', 'Model Exam'),('past_exam', 'Past Exam',),('quiz', 'Quiz')])
+    exam_type = models.CharField(
+        max_length=255,
+        choices=[
+            ("model_exam", "Model Exam"),
+            (
+                "past_exam",
+                "Past Exam",
+            ),
+            ("quiz", "Quiz"),
+        ],
+    )
     is_active = models.BooleanField(default=True)
     total_questions = models.IntegerField(default=0)
     devices = models.ManyToManyField("account.Device", related_name="exams", blank=True)
     is_free = models.BooleanField(default=False)
-    
 
     given_time_in_minutes = models.IntegerField(
         default=60, help_text="Duration in minutes"
@@ -104,10 +116,9 @@ class Choice(models.Model):
         return self.content
 
 
-
 class Note(models.Model):
     title = models.CharField(max_length=255)
-    content = models.CharField(max_length=255,choices=[('pdf',"PDF")])
+    content = models.CharField(max_length=255, choices=[("pdf", "PDF")])
     chapter = models.ForeignKey(
         Chapter, on_delete=models.CASCADE, related_name="notes", null=True, blank=True
     )
@@ -118,7 +129,6 @@ class Note(models.Model):
     file = models.FileField(
         upload_to="notes/",
         blank=False,
-        
         null=True,
         validators=[validators.FileExtensionValidator(["pdf"])],
     )
@@ -202,6 +212,7 @@ class PaymentMethod(models.Model):
     account_name = models.CharField(max_length=255)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
     class Meta:
         ordering = ["-created_at"]
 
@@ -217,7 +228,11 @@ class Payment(models.Model):
         Package, on_delete=models.CASCADE, related_name="payments"
     )
     device = models.ForeignKey(
-        "account.Device", on_delete=models.CASCADE, related_name="payments", null=True, blank=True
+        "account.Device",
+        on_delete=models.CASCADE,
+        related_name="payments",
+        null=True,
+        blank=True,
     )
     method = models.ForeignKey(
         PaymentMethod, on_delete=models.CASCADE, related_name="payments"
@@ -246,7 +261,11 @@ class Notification(models.Model):
     message = models.TextField()
     type = models.CharField(
         max_length=50,
-        choices=[("system", "System"),("payment", "Payment"),("new_content", "New Content")],
+        choices=[
+            ("system", "System"),
+            ("payment", "Payment"),
+            ("new_content", "New Content"),
+        ],
         default="system",
     )
     is_read = models.BooleanField(default=False)

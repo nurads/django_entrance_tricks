@@ -1,22 +1,23 @@
-from rest_framework.routers import DefaultRouter
 from django.urls import path
+from rest_framework.routers import DefaultRouter
+
 from .views import (
     ExamViewset,
+    FAQViewset,
     GradeViewset,
     NewsViewset,
+    NoteViewset,
+    NotificationViewset,
     PackageViewset,
     PaymentMethodViewset,
     PaymentViewset,
     QuestionViewset,
     SubjectViewset,
-    NoteViewset,
     VideoViewset,
-    privacy_policy,
-    terms_of_service,
     delete_account,
     delete_account_success,
-    NotificationViewset,
-    FAQViewset,
+    privacy_policy,
+    terms_of_service,
 )
 
 router = DefaultRouter()
@@ -33,10 +34,12 @@ router.register(r"notes", NoteViewset, basename="notes")
 router.register(r"videos", VideoViewset, basename="videos")
 router.register(r"notifications", NotificationViewset, basename="notifications")
 router.register(r"faqs", FAQViewset, basename="faqs")
-urlpatterns = router.urls   
+urlpatterns = router.urls
 urlpatterns += [
     path("privacy-policy/", privacy_policy, name="privacy-policy"),
     path("terms-of-service/", terms_of_service, name="terms-of-service"),
     path("delete-account/", delete_account, name="delete-account"),
-    path("delete-account-success/", delete_account_success, name="delete-account-success"),
+    path(
+        "delete-account-success/", delete_account_success, name="delete-account-success"
+    ),
 ]

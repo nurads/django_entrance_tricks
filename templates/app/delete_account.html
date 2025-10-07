@@ -127,7 +127,7 @@
 <body>
     <div class="container">
         <h1>🗑️ Delete Account</h1>
-        
+
         <div class="warning-box">
             <h3>⚠️ Warning: This action cannot be undone!</h3>
             <p>Deleting your account will permanently remove all your data from our system.</p>
@@ -156,14 +156,14 @@
 
         <form method="post">
             {% csrf_token %}
-            
+
             <div class="form-group">
                 <label for="phone_number">Phone Number:</label>
-                <input 
-                    type="tel" 
-                    id="phone_number" 
-                    name="phone_number" 
-                    placeholder="Enter your phone number" 
+                <input
+                    type="tel"
+                    id="phone_number"
+                    name="phone_number"
+                    placeholder="Enter your phone number"
                     required
                     pattern="^(7|9)\d{8}$"
                     title="Phone number must start with 7 or 9 and be exactly 9 digits long"
@@ -175,11 +175,11 @@
 
             <div class="form-group">
                 <label for="confirmation">Type "DELETE" to confirm:</label>
-                <input 
-                    type="text" 
-                    id="confirmation" 
-                    name="confirmation" 
-                    placeholder="Type DELETE to confirm" 
+                <input
+                    type="text"
+                    id="confirmation"
+                    name="confirmation"
+                    placeholder="Type DELETE to confirm"
                     required
                 >
             </div>
@@ -187,7 +187,7 @@
             <button type="submit" class="btn" onclick="return confirm('Are you absolutely sure you want to delete this account? This action cannot be undone.')">
                 Delete Account Permanently
             </button>
-            
+
             <a href="/" class="btn btn-secondary">Cancel</a>
         </form>
     </div>
@@ -197,7 +197,7 @@
         document.getElementById('phone_number').addEventListener('input', function(e) {
             const value = e.target.value;
             const pattern = /^(7|9)\d{8}$/;
-            
+
             if (value && !pattern.test(value)) {
                 e.target.setCustomValidity('Phone number must start with 7 or 9 and be exactly 9 digits long');
             } else {
@@ -207,7 +207,7 @@
 
         document.getElementById('confirmation').addEventListener('input', function(e) {
             const value = e.target.value.toUpperCase();
-            
+
             if (value && value !== 'DELETE') {
                 e.target.setCustomValidity('Please type "DELETE" exactly as shown');
             } else {
