@@ -17,7 +17,7 @@
           - python3-venv
 
     - name: Getting code base
-      tags: [installation]
+      tags: [installation, update]
       ansible.builtin.git:
         accept_hostkey: true
         clone: yes
@@ -26,12 +26,12 @@
         dest: app
         force: yes
     - name: Setup Environment for Django App
-      tags: [installation]
+      tags: [installation, update]
       ansible.builtin.shell:
         chdir: ~/app
         cmd: python3 -m venv env
     - name: Install Pip requirements
-      tags: [installation]
+      tags: [installation, update]
       ansible.builtin.pip:
         virtualenv: ~/app/env
         requirements: ~/app/requirements.txt
@@ -58,7 +58,7 @@
         src: ../app.service
         dest: /etc/systemd/system/app.service
     - name: Copy Environmental Variables
-      tags: [installation,service]
+      tags: [installation,update]
       copy:
         dest: ~/app/
         force: true
@@ -66,12 +66,13 @@
 
     - name: Enable app Service
       become: true
-      tags: [restart,service]
+      tags: [restart,update]
       ansible.builtin.systemd_service:
         name: app
-        state: started
+        state: reloaded
         enabled: true
         daemon_reload: true
+  
 
     - name: Upload ssl certificate
       become: true
@@ -101,12 +102,12 @@
       ansible.builtin.systemd_service:
         name: nginx
         enabled: true
-        state: started
+        state: reloaded
     - name: Enable app Service
       become: true
       tags: [restart]
       ansible.builtin.systemd_service:
         name: app
         enabled: true
-        state: started
+        state: reloaded
         daemon_reload: true
