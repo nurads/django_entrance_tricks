@@ -201,7 +201,7 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
             | Q(exam__subject__is_free=True, exam__exam_type="quiz")
         )
 
-        return queryset
+        return queryset.distinct()
 
     @extend_schema(
         summary="Get questions by device",
