@@ -290,7 +290,6 @@ class NoteViewset(viewsets.ReadOnlyModelViewSet):
             queryset = queryset.filter(chapter__subject_id=subject_id)
         if grade_id:
             queryset = queryset.filter(grades__in=[grade_id])
-        # queryset = queryset.filter(file__isnull=False)
         return queryset
 
     @extend_schema(
@@ -305,6 +304,9 @@ class NoteViewset(viewsets.ReadOnlyModelViewSet):
             ),
             OpenApiParameter(
                 name="subject", description="Subject ID", required=False, type=str
+            ),
+            OpenApiParameter(
+                name="grade", description="Grade ID", required=False, type=str
             ),
         ],
     )
