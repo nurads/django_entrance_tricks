@@ -35,6 +35,14 @@
       ansible.builtin.pip:
         virtualenv: ~/app/env
         requirements: ~/app/requirements.txt
+
+    - name: Create log directory
+      tags: [installation]
+      ansible.builtin.file:
+        path: /var/log/gunicorn
+        state: directory
+        mode: '0755'
+
     - name: Setup unix socket
       become: true
       tags: [installation]
