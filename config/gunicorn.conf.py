@@ -21,7 +21,7 @@ max_requests = 1000
 max_requests_jitter = 100
 
 # Daemonize (run in background) - usually managed by systemd/supervisord instead
-daemon = True
+daemon = False
 
 # Logging
 accesslog = "access.log"
@@ -36,3 +36,5 @@ graceful_timeout = 30
 
 # Keep-alive for connections
 keepalive = 5
+
+
