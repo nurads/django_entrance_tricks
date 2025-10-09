@@ -36,5 +36,3 @@ graceful_timeout = 30
 
 # Keep-alive for connections
 keepalive = 5
-
-

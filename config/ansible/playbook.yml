@@ -72,7 +72,7 @@
         state: reloaded
         enabled: true
         daemon_reload: true
-  
+
 
     - name: Upload ssl certificate
       become: true
