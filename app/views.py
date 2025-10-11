@@ -137,6 +137,8 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
         grade_id = self.request.query_params.get("grade")
         exclude_exam_type = self.request.query_params.get("exclude_exam_type")
         chapter_id = self.request.query_params.get("chapter")
+        only_unlocked = self.request.query_params.get("only_unlocked")
+        device_id = self.request.query_params.get("device")
         if exam_type:
             queryset = queryset.filter(exam_type=exam_type)
         if subject_id:
@@ -147,7 +149,14 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
             queryset = queryset.filter(chapter=chapter_id)
         if exclude_exam_type:
             queryset = queryset.exclude(~Q(exam_type=exclude_exam_type))
-        return queryset
+        if only_unlocked:
+            queryset = queryset.filter(
+                Q(subject__devices__device_id=device_id, exam_type="quiz")
+                | Q(subject__is_free=True, exam_type="quiz")
+                | Q(devices__device_id=device_id)
+                | Q(is_free=True)
+            )
+        return queryset.distinct()
 
     @extend_schema(
         summary="Get exams by device",
@@ -290,7 +299,11 @@ class NoteViewset(viewsets.ReadOnlyModelViewSet):
             queryset = queryset.filter(chapter__subject_id=subject_id)
         if grade_id:
             queryset = queryset.filter(grades__in=[grade_id])
-        return queryset
+
+        queryset = queryset.filter(
+            Q(subject__devices__device_id=device_id) | Q(subject__is_free=True)
+        )
+        return queryset.distinct()
 
     @extend_schema(
         summary="Get notes by device",
@@ -339,6 +352,10 @@ class VideoViewset(viewsets.ReadOnlyModelViewSet):
             queryset = queryset.filter(subject=subject_id)
         if grade_id:
             queryset = queryset.filter(subject__grades__in=[grade_id])
+
+        queryset = queryset.filter(
+            Q(subject__devices__device_id=device_id) | Q(subject__is_free=True)
+        )
         return queryset
 
     @extend_schema(
