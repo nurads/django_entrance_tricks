@@ -105,6 +105,7 @@ class ExamAdmin(admin.ModelAdmin):
     date_hierarchy = "date"
     filter_horizontal = ("devices",)
     raw_id_fields = ("subject", "chapter")
+    actions = ["copy_exams"]
 
     def questions_count(self, obj):
         return obj.questions.count()
@@ -120,6 +121,55 @@ class ExamAdmin(admin.ModelAdmin):
         return obj.devices.count()
 
     devices_count.short_description = "Devices Count"
+
+    def copy_exams(self, request, queryset):
+        """Copy selected exams with all their questions and choices"""
+        copied_count = 0
+        for original_exam in queryset:
+            # Get all related data before copying
+            original_grades = list(original_exam.grades.all())
+            original_devices = list(original_exam.devices.all())
+            original_questions = original_exam.questions.all()
+            
+            # Copy the exam
+            exam_copy = Exam.objects.get(pk=original_exam.pk)
+            exam_copy.pk = None
+            exam_copy.id = None
+            exam_copy.name = f"{original_exam.name} (Copy)"
+            exam_copy.save()
+            
+            # Copy ManyToMany relationships for exam
+            exam_copy.grades.set(original_grades)
+            exam_copy.devices.set(original_devices)
+            
+            # Copy all questions and their choices
+            for original_question in original_questions:
+                original_choices = list(original_question.choices.all())
+                
+                # Copy the question
+                question_copy = Question.objects.get(pk=original_question.pk)
+                question_copy.pk = None
+                question_copy.id = None
+                question_copy.exam = exam_copy
+                question_copy.save()
+                
+                # Copy all choices for this question
+                for original_choice in original_choices:
+                    choice_copy = Choice.objects.get(pk=original_choice.pk)
+                    choice_copy.pk = None
+                    choice_copy.id = None
+                    choice_copy.question = question_copy
+                    choice_copy.save()
+            
+            copied_count += 1
+        
+        self.message_user(
+            request,
+            f"{copied_count} exam(s) were successfully copied with all questions and choices.",
+            messages.SUCCESS,
+        )
+
+    copy_exams.short_description = "Copy selected exams (with questions and choices)"
 
 
 @admin.register(Question)
@@ -177,8 +227,35 @@ class NoteAdmin(admin.ModelAdmin):
     readonly_fields = ("created_at", "updated_at")
     date_hierarchy = "created_at"
     raw_id_fields = ("chapter", "subject")
-
     filter_horizontal = ("grades",)
+    actions = ["copy_notes"]
+
+    def copy_notes(self, request, queryset):
+        """Copy selected notes with all their properties"""
+        copied_count = 0
+        for original_note in queryset:
+            # Get all related data before copying
+            original_grades = list(original_note.grades.all())
+            
+            # Copy the note
+            note_copy = Note.objects.get(pk=original_note.pk)
+            note_copy.pk = None
+            note_copy.id = None
+            note_copy.title = f"{original_note.title} (Copy)"
+            note_copy.save()
+            
+            # Copy ManyToMany relationships
+            note_copy.grades.set(original_grades)
+            
+            copied_count += 1
+        
+        self.message_user(
+            request,
+            f"{copied_count} note(s) were successfully copied.",
+            messages.SUCCESS,
+        )
+
+    copy_notes.short_description = "Copy selected notes"
 
 
 @admin.register(Chapter)
@@ -197,6 +274,7 @@ class VideoAdmin(admin.ModelAdmin):
     search_fields = ("title", "subject__name")
     list_editable = ("is_active",)
     raw_id_fields = ("chapter", "subject")
+    actions = ["copy_videos"]
 
     def file_preview(self, obj):
         if obj.file:
@@ -206,6 +284,27 @@ class VideoAdmin(admin.ModelAdmin):
         return "No file"
 
     file_preview.short_description = "File"
+
+    def copy_videos(self, request, queryset):
+        """Copy selected videos with all their properties"""
+        copied_count = 0
+        for original_video in queryset:
+            # Copy the video
+            video_copy = Video.objects.get(pk=original_video.pk)
+            video_copy.pk = None
+            video_copy.id = None
+            video_copy.title = f"{original_video.title} (Copy)"
+            video_copy.save()
+            
+            copied_count += 1
+        
+        self.message_user(
+            request,
+            f"{copied_count} video(s) were successfully copied.",
+            messages.SUCCESS,
+        )
+
+    copy_videos.short_description = "Copy selected videos"
 
 
 @admin.register(News)
