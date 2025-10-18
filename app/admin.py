@@ -130,29 +130,29 @@ class ExamAdmin(admin.ModelAdmin):
             original_grades = list(original_exam.grades.all())
             original_devices = list(original_exam.devices.all())
             original_questions = original_exam.questions.all()
-            
+
             # Copy the exam
             exam_copy = Exam.objects.get(pk=original_exam.pk)
             exam_copy.pk = None
             exam_copy.id = None
             exam_copy.name = f"{original_exam.name} (Copy)"
             exam_copy.save()
-            
+
             # Copy ManyToMany relationships for exam
             exam_copy.grades.set(original_grades)
             exam_copy.devices.set(original_devices)
-            
+
             # Copy all questions and their choices
             for original_question in original_questions:
                 original_choices = list(original_question.choices.all())
-                
+
                 # Copy the question
                 question_copy = Question.objects.get(pk=original_question.pk)
                 question_copy.pk = None
                 question_copy.id = None
                 question_copy.exam = exam_copy
                 question_copy.save()
-                
+
                 # Copy all choices for this question
                 for original_choice in original_choices:
                     choice_copy = Choice.objects.get(pk=original_choice.pk)
@@ -160,9 +160,9 @@ class ExamAdmin(admin.ModelAdmin):
                     choice_copy.id = None
                     choice_copy.question = question_copy
                     choice_copy.save()
-            
+
             copied_count += 1
-        
+
         self.message_user(
             request,
             f"{copied_count} exam(s) were successfully copied with all questions and choices.",
@@ -237,19 +237,19 @@ class NoteAdmin(admin.ModelAdmin):
         for original_note in queryset:
             # Get all related data before copying
             original_grades = list(original_note.grades.all())
-            
+
             # Copy the note
             note_copy = Note.objects.get(pk=original_note.pk)
             note_copy.pk = None
             note_copy.id = None
             note_copy.title = f"{original_note.title} (Copy)"
             note_copy.save()
-            
+
             # Copy ManyToMany relationships
             note_copy.grades.set(original_grades)
-            
+
             copied_count += 1
-        
+
         self.message_user(
             request,
             f"{copied_count} note(s) were successfully copied.",
@@ -296,9 +296,9 @@ class VideoAdmin(admin.ModelAdmin):
             video_copy.id = None
             video_copy.title = f"{original_video.title} (Copy)"
             video_copy.save()
-            
+
             copied_count += 1
-        
+
         self.message_user(
             request,
             f"{copied_count} video(s) were successfully copied.",
