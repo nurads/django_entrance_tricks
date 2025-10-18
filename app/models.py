@@ -94,6 +94,7 @@ class Exam(models.Model):
 class Question(models.Model):
     exam = models.ForeignKey(Exam, on_delete=models.CASCADE, related_name="questions")
     image = models.ImageField(upload_to="questions/", blank=True, null=True)
+    explanation = models.TextField(blank=True, null=True)
     content = models.TextField()
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

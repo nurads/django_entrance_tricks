@@ -179,11 +179,12 @@ class QuestionAdmin(admin.ModelAdmin):
         "exam",
         "is_active",
         "choices_count",
+        "explanation",
         "correct_choices_count",
     )
     list_filter = ("is_active", "exam__subject", "exam__exam_type")
     search_fields = ("content", "exam__name")
-    list_editable = ("is_active",)
+    list_editable = ("is_active", "explanation")
     inlines = [ChoiceInline]
 
     def content_preview(self, obj):
