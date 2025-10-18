@@ -139,7 +139,7 @@ class QuestionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Question
-        fields = ["id", "content", "exam", "choices", "image"]
+        fields = ["id", "content", "explanation", "exam", "choices", "image"]
 
 
 class FullExamSerializer(serializers.ModelSerializer):
