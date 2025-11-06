@@ -6,6 +6,7 @@ from django.utils.safestring import mark_safe
 
 from .models import (
     FAQ,
+    AppHeaderText,
     Chapter,
     Choice,
     Exam,
@@ -19,7 +20,6 @@ from .models import (
     Question,
     Subject,
     Video,
-    AppHeaderText,
 )
 
 
@@ -475,4 +475,4 @@ class AppHeaderTextAdmin(admin.ModelAdmin):
     list_display = ("text", "grade", "is_active")
     list_filter = ("grade", "is_active")
     search_fields = ("text", "grade__name")
-    readonly_fields = ("id","created_at", "updated_at")
+    readonly_fields = ("id", "created_at", "updated_at")

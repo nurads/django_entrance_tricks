@@ -7,11 +7,12 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import viewsets
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from .models import (
     FAQ,
+    AppHeaderText,
     Exam,
     Grade,
     News,
@@ -23,9 +24,9 @@ from .models import (
     Question,
     Subject,
     Video,
-    AppHeaderText,
 )
 from .serializers import (
+    AppHeaderTextSerializer,
     ExamSerializer,
     FAQSerializer,
     FullExamSerializer,
@@ -39,7 +40,6 @@ from .serializers import (
     QuestionSerializer,
     SubjectSerializer,
     VideoReadSerializer,
-    AppHeaderTextSerializer,
 )
 
 User = get_user_model()
@@ -455,7 +455,6 @@ class NotificationViewset(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         return Notification.objects.filter(Q(user=user) | Q(type="system"))
-
 
 
 class AppHeaderTextViewset(viewsets.mixins.ListModelMixin, viewsets.GenericViewSet):

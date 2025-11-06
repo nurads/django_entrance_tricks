@@ -4,6 +4,7 @@ from rest_framework.exceptions import ValidationError
 
 from .models import (
     FAQ,
+    AppHeaderText,
     Chapter,
     Choice,
     Exam,
@@ -17,7 +18,6 @@ from .models import (
     Question,
     Subject,
     Video,
-    AppHeaderText,
 )
 
 
@@ -301,6 +301,7 @@ class NotificationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Notification
         fields = ["id", "title", "message", "type", "is_read", "created_at"]
+
 
 class AppHeaderTextSerializer(serializers.ModelSerializer):
     class Meta:
