@@ -41,7 +41,7 @@ class UserSerializer(serializers.ModelSerializer):
         instance.first_name = validated_data.get("first_name", instance.first_name)
         instance.last_name = validated_data.get("last_name", instance.last_name)
         instance.grades.set([validated_data.get("grade_id", instance.grades.first())])
-        print(instance.grades.all())
+        instance.profile_pic = validated_data.get("profile_pic", instance.profile_pic)
         instance.save()
         return instance
 

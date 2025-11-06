@@ -19,6 +19,7 @@ from .models import (
     Question,
     Subject,
     Video,
+    AppHeaderText,
 )
 
 
@@ -467,3 +468,11 @@ class NotificationAdmin(admin.ModelAdmin):
     list_editable = ("is_read",)
     readonly_fields = ("created_at",)
     date_hierarchy = "created_at"
+
+
+@admin.register(AppHeaderText)
+class AppHeaderTextAdmin(admin.ModelAdmin):
+    list_display = ("text", "grade", "is_active")
+    list_filter = ("grade", "is_active")
+    search_fields = ("text", "grade__name")
+    readonly_fields = ("id","created_at", "updated_at")

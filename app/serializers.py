@@ -17,6 +17,7 @@ from .models import (
     Question,
     Subject,
     Video,
+    AppHeaderText,
 )
 
 
@@ -300,3 +301,8 @@ class NotificationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Notification
         fields = ["id", "title", "message", "type", "is_read", "created_at"]
+
+class AppHeaderTextSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AppHeaderText
+        fields = ["id", "text", "gradient_start_color", "gradient_end_color", "grade"]
