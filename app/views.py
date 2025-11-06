@@ -260,7 +260,7 @@ class PaymentViewset(viewsets.ModelViewSet):
         return queryset
 
 
-class NewsViewset(viewsets.mixins.ListModelMixin, viewsets.GenericViewSet):
+class NewsViewset(viewsets.mixins.ListModelMixin,viewsets.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     queryset = News.objects.filter(is_active=True)
     serializer_class = NewsSerializer
     filterset_fields = ["category", "is_active"]
