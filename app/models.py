@@ -309,3 +309,67 @@ class AppHeaderText(models.Model):
     telegram_channel_url = models.URLField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class UserAnswer(models.Model):
+    user = models.ForeignKey(
+        "account.User",
+        on_delete=models.CASCADE,
+        related_name="user_answers",
+        null=True,
+        blank=True,
+    )
+    exam = models.ForeignKey(
+        Exam, on_delete=models.CASCADE, related_name="user_answers"
+    )
+    question = models.ForeignKey(
+        Question, on_delete=models.CASCADE, related_name="user_answers"
+    )
+    answer = models.ForeignKey(
+        Choice, on_delete=models.CASCADE, related_name="user_answers"
+    )
+    is_correct = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.exam.name} - {self.question.content}"
+
+
+class Competetion(models.Model):
+    name = models.CharField(max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+    exams = models.ManyToManyField(Exam, related_name="competetions", blank=True)
+    grade = models.ForeignKey(
+        Grade,
+        on_delete=models.CASCADE,
+        related_name="competetions",
+        null=True,
+        blank=True,
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.name
+
+
+class ScoreBoard(models.Model):
+    user = models.ForeignKey(
+        "account.User",
+        on_delete=models.CASCADE,
+        related_name="score_boards",
+        null=True,
+        blank=True,
+    )
+    competetion = models.ForeignKey(
+        Competetion, on_delete=models.CASCADE, related_name="score_boards"
+    )
+    score = models.IntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)

@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "drf_spectacular_sidecar",
     "auth",
     "app",
+    "bot",
 ]
 
 MIDDLEWARE = [
@@ -73,6 +74,8 @@ TEMPLATES = [
 WSGI_APPLICATION = "core.wsgi.app"
 ASGI_APPLICATION = "core.asgi.app"
 
+BOT_TOKEN = os.getenv("DJANGO_BOT_TOKEN")
+BOT_WEBHOOK_URL = os.getenv("DJANGO_BOT_WEBHOOK_URL")
 
 postgres_url = urlparse(os.getenv("DJANGO_POSTGRES_URL", None))
 
@@ -87,7 +90,7 @@ DATABASES = {
         "CONN_MAX_AGE": None,
         "OPTIONS": parse_qs(postgres_url.query),
     },
-    "dev": {
+    "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
     },
