@@ -11,4 +11,5 @@ class Command(BaseCommand):
 
     def handle(self, *args: Any, **options: Any):
         bot.remove_webhook()
-        bot.set_webhook(settings.BOT_WEBHOOK_URL)
+        tt=bot.set_webhook(settings.BOT_WEBHOOK_URL)
+        print(tt)
