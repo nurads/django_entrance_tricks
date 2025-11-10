@@ -35,6 +35,7 @@ class UserManager(BaseUserManager):
         user.set_password(password)
 
         user.save()
+        return user
 
     def create_superuser(self, phone_number, first_name, password, last_name=None):
         return self.create_user(
