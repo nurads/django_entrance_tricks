@@ -1,9 +1,10 @@
 from typing import Any
+
+from django.conf import settings
 from django.core.management import BaseCommand, CommandError
 from django.core.management.base import CommandParser
 
 from bot.bot import bot
-from django.conf import settings
 
 
 class Command(BaseCommand):

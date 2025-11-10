@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import webhook,test
+from .views import test, webhook
 
 urlpatterns = [
     path("webhook/", webhook, name="webhook"),
