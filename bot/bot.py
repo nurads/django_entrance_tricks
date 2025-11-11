@@ -107,6 +107,47 @@ def start_handler(message: Message):
         bot.send_message(chat_id, welcome_msg, reply_markup=keyboard)
 
 
+@bot.chat_join_request_handler(func=lambda msg: True)
+def auto_approve_chat_join_request(request: ChatJoinRequest):
+    print("Approving automatically!!!", request.chat.id)
+    tg_user = request.from_user
+    con = Contact.objects.filter(tg_id=tg_user.id).first()
+    channel = Channel.objects.filter(chat_id=request.chat.id).first()
+
+    # Check if this channel is part of a package
+    if not channel:
+        return
+
+    package_channels = PackageChannel.objects.filter(channel=channel)
+    if not package_channels.exists():
+        return
+
+    # If channel is part of a package, check if user has successfully paid
+    if not con or not con.phone_number:
+        return
+
+    try:
+        user = User.objects.get(phone_number=con.phone_number)
+
+        # Get all packages that include this channel
+        packages_with_channel = {pc.package for pc in package_channels}
+
+        # Check if user has successfully paid for any of these packages
+        successful_payments = Payment.objects.filter(
+            user=user, successful=True, package__in=packages_with_channel
+        )
+
+        if successful_payments.exists():
+            # User has successfully paid for a package that includes this channel
+            bot.approve_chat_join_request(request.chat.id, request.from_user.id)
+            print(
+                f"Approved join request for user {tg_user.id} to channel {request.chat.id}"
+            )
+    except User.DoesNotExist:
+        # User not found, don't approve
+        pass
+
+
 @bot.callback_query_handler(func=lambda call: call.data == "register")
 def register_callback(call: CallbackQuery):
     """Start registration process"""
