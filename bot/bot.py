@@ -29,7 +29,7 @@ from bot.models import (
     BotUserSession,
     Channel,
     Contact,
-    GradeChannel,
+    PackageChannel,
     PasswordResetToken,
     SystemMessage,
 )
@@ -488,9 +488,6 @@ def complete_registration(tg_id, chat_id, data):
             )
 
             bot.send_message(chat_id, success_msg, reply_markup=keyboard)
-
-            # Send channel links for the grade
-            send_grade_channels(chat_id, grade)
 
     except Exception as e:
         error_msg = SystemMessage.get_message("registration_failed")
@@ -961,6 +958,9 @@ def approve_payment_callback(call: CallbackQuery):
                 f"Use /start to explore your packages."
             )
             bot.send_message(user_contact.chat_id, user_message)
+
+            # Send channel links for the package
+            send_package_channels(user_contact.chat_id, payment.package)
         except Contact.DoesNotExist:
             pass
 
@@ -1100,7 +1100,7 @@ def show_payment_status(message: Message):
 
 
 def send_channel_links(message: Message):
-    """Send channel links for user's registered grades"""
+    """Send channel links for user's successfully paid packages"""
     tg_id = message.from_user.id
     chat_id = message.chat.id
 
@@ -1108,29 +1108,36 @@ def send_channel_links(message: Message):
         contact = Contact.objects.get(tg_id=tg_id)
         user = User.objects.get(phone_number=contact.phone_number)
 
-        user_grades = user.grades.all()
+        # Get packages with successful payments
+        successful_payments = Payment.objects.filter(
+            user=user, successful=True
+        ).select_related("package")
 
-        if not user_grades.exists():
-            bot.send_message(chat_id, "❌ You are not registered for any grade.")
+        paid_packages = {payment.package for payment in successful_payments}
+
+        if not paid_packages:
+            bot.send_message(
+                chat_id, "❌ You don't have any successfully paid packages."
+            )
             return
 
         text = "🔗 <b>Channel Links</b>\n\n"
         has_channels = False
 
-        for grade in user_grades:
-            grade_channels = GradeChannel.objects.filter(
-                grade=grade, channel__is_active=True
+        for package in paid_packages:
+            package_channels = PackageChannel.objects.filter(
+                package=package, channel__is_active=True
             )
 
-            if grade_channels.exists():
+            if package_channels.exists():
                 has_channels = True
-                text += f"<b>{grade.name}</b>:\n"
-                for grade_channel in grade_channels:
-                    text += f"  • {grade_channel.channel.name}\n"
-                    text += f"    {grade_channel.channel.invite_link}\n\n"
+                text += f"<b>{package.name}</b>:\n"
+                for package_channel in package_channels:
+                    text += f"  • {package_channel.channel.name}\n"
+                    text += f"    {package_channel.channel.invite_link}\n\n"
 
         if not has_channels:
-            text = "❌ No channel links available for your grades at the moment."
+            text = "❌ No channel links available for your packages at the moment."
 
         bot.send_message(chat_id, text, disable_web_page_preview=False)
 
@@ -1140,17 +1147,19 @@ def send_channel_links(message: Message):
         )
 
 
-def send_grade_channels(chat_id, grade):
-    """Send channel links when user registers for a grade"""
-    grade_channels = GradeChannel.objects.filter(grade=grade, channel__is_active=True)
+def send_package_channels(chat_id, package):
+    """Send channel links when user's payment for a package is approved"""
+    package_channels = PackageChannel.objects.filter(
+        package=package, channel__is_active=True
+    )
 
-    if grade_channels.exists():
-        text = "🔗 <b>Join Your Grade Channels</b>\n\n"
-        text += f"For <b>{grade.name}</b>:\n\n"
+    if package_channels.exists():
+        text = "🔗 <b>Join Your Package Channels</b>\n\n"
+        text += f"For <b>{package.name}</b>:\n\n"
 
-        for grade_channel in grade_channels:
-            text += f"📢 <b>{grade_channel.channel.name}</b>\n"
-            text += f"{grade_channel.channel.invite_link}\n\n"
+        for package_channel in package_channels:
+            text += f"📢 <b>{package_channel.channel.name}</b>\n"
+            text += f"{package_channel.channel.invite_link}\n\n"
 
         bot.send_message(chat_id, text, disable_web_page_preview=False)
 
@@ -1384,9 +1393,6 @@ def select_grade_change_callback(call: CallbackQuery):
             message_id=call.message.message_id,
             parse_mode="HTML",
         )
-
-        # Send channel links for the new grade
-        send_grade_channels(chat_id, new_grade)
 
     except Contact.DoesNotExist:
         bot.answer_callback_query(call.id, "Contact not found")

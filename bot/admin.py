@@ -4,7 +4,7 @@ from .models import (
     BotUserSession,
     Channel,
     Contact,
-    GradeChannel,
+    PackageChannel,
     PasswordResetToken,
     SystemMessage,
 )
@@ -32,11 +32,11 @@ class ChannelAdmin(admin.ModelAdmin):
     search_fields = ("name", "chat_id", "description")
 
 
-@admin.register(GradeChannel)
-class GradeChannelAdmin(admin.ModelAdmin):
-    list_display = ("grade", "channel", "is_primary", "created_at")
+@admin.register(PackageChannel)
+class PackageChannelAdmin(admin.ModelAdmin):
+    list_display = ("package", "channel", "is_primary", "created_at")
     list_filter = ("is_primary", "created_at")
-    search_fields = ("grade__name", "channel__name")
+    search_fields = ("package__name", "channel__name")
 
 
 @admin.register(Contact)

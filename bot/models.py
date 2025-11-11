@@ -87,27 +87,27 @@ class Channel(models.Model):
         return f"{self.name} ({self.chat_id})"
 
 
-class GradeChannel(models.Model):
-    """Many-to-many relationship between Grade and Channel with additional fields"""
+class PackageChannel(models.Model):
+    """Many-to-many relationship between Package and Channel with additional fields"""
 
-    grade = models.ForeignKey(
-        "app.Grade", on_delete=models.CASCADE, related_name="grade_channels"
+    package = models.ForeignKey(
+        "app.Package", on_delete=models.CASCADE, related_name="package_channels"
     )
     channel = models.ForeignKey(
-        Channel, on_delete=models.CASCADE, related_name="grade_channels"
+        Channel, on_delete=models.CASCADE, related_name="package_channels"
     )
     is_primary = models.BooleanField(
-        default=False, help_text="Is this the primary channel for the grade?"
+        default=False, help_text="Is this the primary channel for the package?"
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = "Channel for Grade"
-        verbose_name_plural = "Channels for Grades"
-        unique_together = ["grade", "channel"]
+        verbose_name = "Channel for Package"
+        verbose_name_plural = "Channels for Packages"
+        unique_together = ["package", "channel"]
 
     def __str__(self):
-        return f"{self.grade.name} - {self.channel.name}"
+        return f"{self.package.name} - {self.channel.name}"
 
 
 # Create your models here.
