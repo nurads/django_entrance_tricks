@@ -72,6 +72,15 @@ class Exam(models.Model):
             ("quiz", "Quiz"),
         ],
     )
+    mode_type = models.CharField(
+        max_length=255,
+        choices=[
+            ("practice", "Practice"),
+            ("exam_mode", "Exam Mode"),
+            ("both", "Both"),
+        ],
+        default="both",
+    )
     is_active = models.BooleanField(default=True)
     total_questions = models.IntegerField(default=0)
     devices = models.ManyToManyField("account.Device", related_name="exams", blank=True)
@@ -343,14 +352,16 @@ class Competetion(models.Model):
     name = models.CharField(max_length=255)
     created_at = models.DateTimeField(auto_now_add=True)
     exams = models.ManyToManyField(Exam, related_name="competetions", blank=True)
-    grade = models.ForeignKey(
+    grades = models.ManyToManyField(
         Grade,
-        on_delete=models.CASCADE,
         related_name="competetions",
-        null=True,
         blank=True,
     )
+    closing_date = models.DateTimeField(blank=True, null=True)
+    opening_date = models.DateTimeField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
+    is_closed = models.BooleanField(default=False)
+    is_archived = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["-created_at"]
@@ -371,5 +382,73 @@ class ScoreBoard(models.Model):
         Competetion, on_delete=models.CASCADE, related_name="score_boards"
     )
     score = models.IntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ["user", "competetion"]
+        ordering = ["-score", "updated_at"]
+
+    def __str__(self):
+        return f"{self.user} - {self.competetion.name} - {self.score}"
+
+
+class CompetitionExamScore(models.Model):
+    """Store score of every exam for every user in a competition"""
+
+    user = models.ForeignKey(
+        "account.User",
+        on_delete=models.CASCADE,
+        related_name="competition_exam_scores",
+        null=True,
+        blank=True,
+    )
+    competetion = models.ForeignKey(
+        Competetion, on_delete=models.CASCADE, related_name="exam_scores"
+    )
+    exam = models.ForeignKey(
+        Exam, on_delete=models.CASCADE, related_name="competition_scores"
+    )
+    score = models.IntegerField(default=0)
+    total_questions = models.IntegerField(default=0)
+    correct_answers = models.IntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ["user", "competetion", "exam"]
+        ordering = ["-score", "updated_at"]
+
+    def __str__(self):
+        return (
+            f"{self.user} - {self.competetion.name} - {self.exam.name} - {self.score}"
+        )
+
+
+class StudyPlan(models.Model):
+    user = models.ForeignKey(
+        "account.User",
+        on_delete=models.CASCADE,
+        related_name="study_plans",
+        null=True,
+        blank=True,
+    )
+    title = models.CharField(max_length=255)
+    description = models.TextField()
+    subject = models.CharField(max_length=255, null=True, blank=True)
+    due_date = models.DateTimeField(blank=True, null=True)
+    is_completed = models.BooleanField(default=False)
+    repeat_days = models.JSONField(
+        default=list,
+        blank=True,
+        null=True,
+    )
+    completed_dates = models.JSONField(
+        default=list,
+        blank=True,
+        null=True,
+    )
+    start_date = models.DateTimeField()
+    end_date = models.DateTimeField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

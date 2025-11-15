@@ -7,6 +7,8 @@ from .models import (
     AppHeaderText,
     Chapter,
     Choice,
+    Competetion,
+    CompetitionExamScore,
     Exam,
     Grade,
     News,
@@ -16,7 +18,10 @@ from .models import (
     Payment,
     PaymentMethod,
     Question,
+    ScoreBoard,
+    StudyPlan,
     Subject,
+    UserAnswer,
     Video,
 )
 
@@ -137,10 +142,25 @@ class PackageSerializer(serializers.ModelSerializer):
 
 class QuestionSerializer(serializers.ModelSerializer):
     choices = ChoiceSerializer(many=True, read_only=True)
+    has_user_answered = serializers.SerializerMethodField()
 
     class Meta:
         model = Question
-        fields = ["id", "content", "explanation", "exam", "choices", "image"]
+        fields = [
+            "id",
+            "content",
+            "explanation",
+            "exam",
+            "choices",
+            "image",
+            "has_user_answered",
+        ]
+
+    def get_has_user_answered(self, obj):
+        user = self.context.get("request").user
+        if user.is_anonymous:
+            return False
+        return UserAnswer.objects.filter(user=user, question=obj).exists()
 
 
 class FullExamSerializer(serializers.ModelSerializer):
@@ -306,4 +326,235 @@ class NotificationSerializer(serializers.ModelSerializer):
 class AppHeaderTextSerializer(serializers.ModelSerializer):
     class Meta:
         model = AppHeaderText
-        fields = ["id", "text", "gradient_start_color", "gradient_end_color", "grade"]
+        fields = [
+            "id",
+            "text",
+            "gradient_start_color",
+            "gradient_end_color",
+            "grade",
+            "telegram_channel_url",
+        ]
+
+
+class CompetitionExamScoreSerializer(serializers.ModelSerializer):
+    exam_name = serializers.CharField(source="exam.name", read_only=True)
+
+    class Meta:
+        model = CompetitionExamScore
+        fields = [
+            "id",
+            "exam",
+            "exam_name",
+            "score",
+            "total_questions",
+            "correct_answers",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["score", "total_questions", "correct_answers"]
+
+
+class ScoreBoardSerializer(serializers.ModelSerializer):
+    user_name = serializers.SerializerMethodField()
+    exam_scores = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ScoreBoard
+        fields = [
+            "id",
+            "user",
+            "user_name",
+            "competetion",
+            "score",
+            "exam_scores",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["score"]
+
+    def get_user_name(self, obj):
+        if obj.user:
+            return (
+                f"{obj.user.first_name} {obj.user.last_name}".strip()
+                or obj.user.phone_number
+            )
+        return "Anonymous"
+
+    def get_exam_scores(self, obj):
+        """Get exam scores for this user in this competition"""
+        exam_scores = CompetitionExamScore.objects.filter(
+            user=obj.user, competetion=obj.competetion
+        )
+        return CompetitionExamScoreSerializer(exam_scores, many=True).data
+
+
+class CompetetionSerializer(serializers.ModelSerializer):
+    exam_scores = serializers.SerializerMethodField()
+    leaderboard = serializers.SerializerMethodField()
+    user_score = serializers.SerializerMethodField()
+    user_rank = serializers.SerializerMethodField()
+
+    class Meta:
+        depth = 1
+        model = Competetion
+        fields = [
+            "id",
+            "name",
+            "exams",
+            "grades",
+            "is_closed",
+            "is_archived",
+            "exam_scores",
+            "leaderboard",
+            "user_score",
+            "user_rank",
+            "created_at",
+            "updated_at",
+        ]
+
+    def get_exam_scores(self, obj):
+        """Get exam scores for the current user in this competition"""
+        request = self.context.get("request")
+        if request and request.user and not request.user.is_anonymous:
+            exam_scores = CompetitionExamScore.objects.filter(
+                user=request.user, competetion=obj
+            )
+            return CompetitionExamScoreSerializer(exam_scores, many=True).data
+        return []
+
+    def get_leaderboard(self, obj):
+        """Get top 10 users in the leaderboard"""
+        score_boards = (
+            ScoreBoard.objects.filter(competetion=obj)
+            .select_related("user")
+            .order_by("-score", "updated_at")[:10]
+        )
+        return ScoreBoardSerializer(score_boards, many=True).data
+
+    def get_user_score(self, obj):
+        """Get current user's total score in this competition"""
+        request = self.context.get("request")
+        if request and request.user and not request.user.is_anonymous:
+            try:
+                score_board = ScoreBoard.objects.get(user=request.user, competetion=obj)
+                return score_board.score
+            except ScoreBoard.DoesNotExist:
+                return 0
+        return None
+
+    def get_user_rank(self, obj):
+        """Get current user's rank in this competition"""
+        request = self.context.get("request")
+        if request and request.user and not request.user.is_anonymous:
+            try:
+                user_score_board = ScoreBoard.objects.get(
+                    user=request.user, competetion=obj
+                )
+                # Count how many users have higher scores
+                rank = (
+                    ScoreBoard.objects.filter(
+                        competetion=obj, score__gt=user_score_board.score
+                    ).count()
+                    + 1
+                )
+                return rank
+            except ScoreBoard.DoesNotExist:
+                return None
+        return None
+
+
+class UserAnswerSerializer(serializers.ModelSerializer):
+    user = serializers.HiddenField(default=serializers.CurrentUserDefault())
+    exam = serializers.PrimaryKeyRelatedField(queryset=Exam.objects.all())
+
+    class Meta:
+        model = UserAnswer
+        fields = [
+            "id",
+            "user",
+            "exam",
+            "question",
+            "answer",
+            "is_correct",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["is_correct", "created_at", "updated_at"]
+
+    def validate(self, attrs):
+        """Validate that the answer belongs to the question"""
+        question = attrs.get("question")
+        answer = attrs.get("answer")
+
+        if question and answer:
+            if answer.question != question:
+                raise serializers.ValidationError(
+                    "The selected answer does not belong to this question."
+                )
+
+        if attrs.get("exam") and attrs.get("exam") != question.exam:
+            raise serializers.ValidationError(
+                "The selected exam does not belong to this question."
+            )
+        if UserAnswer.objects.filter(
+            user=self.context.get("request").user, question=question
+        ).exists():
+            raise serializers.ValidationError(
+                "You have already answered this question."
+            )
+
+        return attrs
+
+    def create(self, validated_data):
+        """Override create to set is_correct automatically"""
+        answer = validated_data.get("answer")
+        if answer:
+            validated_data["is_correct"] = answer.is_correct
+
+        return super().create(validated_data)
+
+
+class LeaderboardEntrySerializer(serializers.ModelSerializer):
+    competition_name = serializers.CharField(source="competetion.name", read_only=True)
+    exam_name = serializers.CharField(source="exam.name", read_only=True)
+    user_name = serializers.CharField(source="user.name", read_only=True)
+    user_image = serializers.ImageField(source="user.profile_picture", read_only=True)
+
+    class Meta:
+        model = CompetitionExamScore
+        fields = [
+            "id",
+            "user",
+            "score",
+            "created_at",
+            "updated_at",
+            "competition_name",
+            "exam_name",
+            "competetion_id",
+            "exam_id",
+            "user_name",
+            "user_image",
+        ]
+
+
+class StudyPlanSerializer(serializers.ModelSerializer):
+
+    user = serializers.HiddenField(default=serializers.CurrentUserDefault())
+
+    class Meta:
+        model = StudyPlan
+        fields = [
+            "id",
+            "user",
+            "title",
+            "start_date",
+            "end_date",
+            "description",
+            "subject",
+            "due_date",
+            "is_completed",
+            "repeat_days",
+            "created_at",
+            "updated_at",
+            "completed_dates",
+        ]

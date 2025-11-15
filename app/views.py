@@ -1,18 +1,25 @@
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.db.models import F, Q, Sum, Value
+from django.db.models.expressions import Window
+from django.db.models.functions import Concat, Rank
 from django.shortcuts import redirect, render
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import viewsets
+from rest_framework.decorators import action
+from rest_framework.mixins import CreateModelMixin
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet
 
 from .models import (
     FAQ,
     AppHeaderText,
+    Competetion,
+    CompetitionExamScore,
     Exam,
     Grade,
     News,
@@ -22,15 +29,21 @@ from .models import (
     Payment,
     PaymentMethod,
     Question,
+    ScoreBoard,
+    StudyPlan,
     Subject,
+    UserAnswer,
     Video,
 )
 from .serializers import (
     AppHeaderTextSerializer,
+    CompetetionSerializer,
+    CompetitionExamScoreSerializer,
     ExamSerializer,
     FAQSerializer,
     FullExamSerializer,
     GradeSerializer,
+    LeaderboardEntrySerializer,
     NewsSerializer,
     NoteReadSerializer,
     NotificationSerializer,
@@ -38,7 +51,10 @@ from .serializers import (
     PaymentMethodSerializer,
     PaymentSerializer,
     QuestionSerializer,
+    ScoreBoardSerializer,
+    StudyPlanSerializer,
     SubjectSerializer,
+    UserAnswerSerializer,
     VideoReadSerializer,
 )
 
@@ -182,6 +198,34 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
     )
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
+
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="leaderboard/entries",
+        serializer_class=LeaderboardEntrySerializer,
+    )
+    def get_leaderboard_entries(self, request, *args, **kwargs):
+        exam = self.get_object()
+        leaderboard = (
+            exam.competition_scores.values(
+                "user_id",
+            )
+            .annotate(
+                score=Sum("score"),
+                user_name=Concat(
+                    F("user__first_name"), Value(" "), F("user__last_name")
+                ),
+                user_image=F("user__profile_pic"),
+                exam_name=F("exam__name"),
+                competition_name=F("competetion__name"),
+                exam_id=F("exam__id"),
+                competition_id=F("competetion_id"),
+                rank=Window(expression=Rank(), order_by=F("score").desc()),
+            )
+            .order_by("-score", "updated_at")[:10]
+        )
+        return Response(leaderboard)
 
 
 class QuestionViewset(viewsets.ReadOnlyModelViewSet):
@@ -465,3 +509,78 @@ class AppHeaderTextViewset(viewsets.mixins.ListModelMixin, viewsets.GenericViewS
     serializer_class = AppHeaderTextSerializer
     queryset = AppHeaderText.objects.filter(is_active=True)
     permission_classes = [AllowAny]
+
+
+class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
+    queryset = Competetion.objects.all()
+    serializer_class = CompetetionSerializer
+    permission_classes = [IsAuthenticated]
+    filterset_fields = ["is_closed", "is_archived"]
+    search_fields = ["name"]
+    ordering_fields = ["created_at"]
+    ordering = ["-created_at"]
+    pagination_class = None  # Disable pagination for simplicity
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        # Filter out archived competitions by default
+        exclude_archived = self.request.query_params.get("exclude_archived", "true")
+        if exclude_archived.lower() == "true":
+            queryset = queryset.filter(is_archived=False)
+        return queryset
+
+    @action(
+        detail=True,
+        methods=["get"],
+        serializer_class=LeaderboardEntrySerializer,
+        url_path="leaderboard/entries",
+    )
+    def get_leaderboard_entries(self, request, *args, **kwargs):
+        competetion = self.get_object()
+        leaderboard = (
+            competetion.exam_scores.values(
+                "user_id",
+            )
+            .annotate(
+                score=Sum("score"),
+                user_name=Concat(
+                    F("user__first_name"), Value(" "), F("user__last_name")
+                ),
+                user_image=F("user__profile_pic"),
+                exam_name=F("exam__name"),
+                exam_id=F("exam__id"),
+                competition_name=F("competetion__name"),
+                competition_id=F("competetion__id"),
+                # rank=Rank("score")
+            )
+            .annotate(rank=Window(expression=Rank(), order_by=F("score").desc()))
+            .order_by("-score", "updated_at")[:10]
+        )
+        return Response(leaderboard)
+
+
+class UserAnswerViewset(CreateModelMixin, GenericViewSet):
+    serializer_class = UserAnswerSerializer
+    permission_classes = [IsAuthenticated]
+
+
+class AppHeaderTextViewset(viewsets.ReadOnlyModelViewSet):
+    serializer_class = AppHeaderTextSerializer
+    queryset = AppHeaderText.objects.filter(is_active=True)
+    permission_classes = [AllowAny]
+
+    filterset_fields = ["grade"]
+
+
+class StudyPlanViewset(viewsets.ModelViewSet):
+    serializer_class = StudyPlanSerializer
+    permission_classes = [IsAuthenticated]
+    filterset_fields = ["user", "subject", "is_completed"]
+    search_fields = ["title", "description"]
+    ordering_fields = ["created_at"]
+    ordering = ["-created_at"]
+    pagination_class = None  # Disable pagination for simplicity
+
+    def get_queryset(self):
+        user = self.request.user
+        return StudyPlan.objects.filter(user=user)

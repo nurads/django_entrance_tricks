@@ -1,8 +1,18 @@
 from django.contrib import messages
+from django.db.models import Avg, Count, Q, Sum
 from django.db.models.signals import m2m_changed, post_save
 from django.dispatch import Signal, receiver
 
-from .models import Package, Payment
+from .models import (
+    Competetion,
+    CompetitionExamScore,
+    Exam,
+    Package,
+    Payment,
+    ScoreBoard,
+    Subject,
+    UserAnswer,
+)
 
 payment_successful = Signal()
 
@@ -55,3 +65,197 @@ def handle_payment_approval(sender, user, package, amount, payment, **kwargs):
         print(f"Error adding user to package after payment approval: {str(e)}")
         # In a production environment, you might want to log this error
         # or send a notification to administrators
+
+
+@receiver(post_save, sender=UserAnswer)
+def calculate_user_score(sender, instance, created, **kwargs):
+    """
+    Signal handler to calculate and update user scores when answers are submitted.
+    Updates both CompetitionExamScore and ScoreBoard.
+    """
+    if not instance.user or not instance.exam:
+        return
+
+    try:
+        # Calculate score for this exam
+        exam_answers = UserAnswer.objects.filter(user=instance.user, exam=instance.exam)
+
+        total_questions = exam_answers.values("question").distinct().count()
+        correct_answers = (
+            exam_answers.filter(is_correct=True).values("question").distinct().count()
+        )
+
+        # Calculate score (percentage or points)
+        score = (
+            int((correct_answers / total_questions * 100)) if total_questions > 0 else 0
+        )
+
+        # Update or create CompetitionExamScore for each competition this exam belongs to
+        competitions = Competetion.objects.filter(
+            exams=instance.exam, is_closed=False, is_archived=False
+        )
+
+        for competition in competitions:
+            # Update or create exam score
+            exam_score, created = CompetitionExamScore.objects.get_or_create(
+                user=instance.user,
+                competetion=competition,
+                exam=instance.exam,
+                defaults={
+                    "score": score,
+                    "total_questions": total_questions,
+                    "correct_answers": correct_answers,
+                },
+            )
+
+            if not created:
+                exam_score.score = score
+                exam_score.total_questions = total_questions
+                exam_score.correct_answers = correct_answers
+                exam_score.save()
+
+            # Update or create total ScoreBoard for this competition
+            # Sum all exam scores for this user in this competition
+            total_score = (
+                CompetitionExamScore.objects.filter(
+                    user=instance.user, competetion=competition
+                ).aggregate(total=Sum("score"))["total"]
+                or 0
+            )
+
+            score_board, created = ScoreBoard.objects.get_or_create(
+                user=instance.user,
+                competetion=competition,
+                defaults={"score": total_score},
+            )
+
+            if not created:
+                score_board.score = total_score
+                score_board.save()
+
+            # # Generate suggestions based on performance
+            # if score < 60:  # If score is below 60%
+            #     generate_suggestions_for_user(instance.user, instance.exam)
+
+    except Exception as e:
+        print(f"Error calculating user score: {str(e)}")
+        # In a production environment, you might want to log this error
+
+
+# def generate_suggestions_for_user(user, exam=None):
+#     """
+#     Generate suggestions for a user based on their performance.
+#     Creates suggestions for exams/subjects where the user performed poorly.
+#     """
+#     try:
+#         if exam:
+#             # Generate suggestion for specific exam if score is low
+#             exam_answers = UserAnswer.objects.filter(user=user, exam=exam)
+#             total_questions = exam_answers.values('question').distinct().count()
+#             correct_answers = exam_answers.filter(is_correct=True).values('question').distinct().count()
+
+#             if total_questions > 0:
+#                 score_percentage = (correct_answers / total_questions * 100)
+
+#                 # If score is below 60%, suggest reviewing the subject/chapter
+#                 if score_percentage < 60:
+#                     subject = exam.subject
+#                     suggestion_title = f"Review {subject.name}"
+#                     suggestion_message = (
+#                         f"You scored {score_percentage:.1f}% on {exam.name}. "
+#                         f"Consider reviewing {subject.name} to improve your performance."
+#                     )
+
+#                     # Check if suggestion already exists
+#                     existing = Suggestion.objects.filter(
+#                         user=user,
+#                         related_exam=exam,
+#                         suggestion_type="exam"
+#                     ).first()
+
+#                     if not existing:
+#                         Suggestion.objects.create(
+#                             user=user,
+#                             title=suggestion_title,
+#                             message=suggestion_message,
+#                             suggestion_type="exam",
+#                             related_exam=exam,
+#                             related_subject=subject,
+#                         )
+#         else:
+#             # Generate suggestions based on overall performance
+#             # Find subjects where user has low average scores
+#             user_exams = UserAnswer.objects.filter(user=user).values('exam').distinct()
+
+#             for exam_data in user_exams:
+#                 exam_id = exam_data['exam']
+#                 exam = Exam.objects.get(id=exam_id)
+
+#                 exam_answers = UserAnswer.objects.filter(user=user, exam=exam)
+#                 total_questions = exam_answers.values('question').distinct().count()
+#                 correct_answers = exam_answers.filter(is_correct=True).values('question').distinct().count()
+
+#                 if total_questions > 0:
+#                     score_percentage = (correct_answers / total_questions * 100)
+
+#                     # If score is below 50%, create a suggestion
+#                     if score_percentage < 50:
+#                         subject = exam.subject
+#                         suggestion_title = f"Focus on {subject.name}"
+#                         suggestion_message = (
+#                             f"Your performance in {subject.name} needs improvement. "
+#                             f"Consider studying more materials and taking practice exams."
+#                         )
+
+#                         # Check if suggestion already exists for this subject
+#                         existing = Suggestion.objects.filter(
+#                             user=user,
+#                             related_subject=subject,
+#                             suggestion_type="subject"
+#                         ).first()
+
+#                         if not existing:
+#                             Suggestion.objects.create(
+#                                 user=user,
+#                                 title=suggestion_title,
+#                                 message=suggestion_message,
+#                                 suggestion_type="subject",
+#                                 related_subject=subject,
+#                             )
+
+#     except Exception as e:
+#         print(f"Error generating suggestions: {str(e)}")
+
+
+# @receiver(post_save, sender=CompetitionExamScore)
+# def create_suggestion_on_low_score(sender, instance, created, **kwargs):
+#     """
+#     Create suggestions when a user scores low in a competition exam.
+#     """
+#     if instance.score < 50:  # If score is below 50%
+#         try:
+#             suggestion_title = f"Improve Performance in {instance.exam.name}"
+#             suggestion_message = (
+#                 f"You scored {instance.score}% in {instance.exam.name} for {instance.competetion.name}. "
+#                 f"Consider reviewing the material and practicing more."
+#             )
+
+#             # Check if suggestion already exists
+#             existing = Suggestion.objects.filter(
+#                 user=instance.user,
+#                 related_exam=instance.exam,
+#                 suggestion_type="exam",
+#                 title=suggestion_title
+#             ).first()
+
+#             if not existing:
+#                 Suggestion.objects.create(
+#                     user=instance.user,
+#                     title=suggestion_title,
+#                     message=suggestion_message,
+#                     suggestion_type="exam",
+#                     related_exam=instance.exam,
+#                     related_subject=instance.exam.subject,
+#                 )
+#         except Exception as e:
+#             print(f"Error creating suggestion: {str(e)}")

@@ -9,6 +9,8 @@ from .models import (
     AppHeaderText,
     Chapter,
     Choice,
+    Competetion,
+    CompetitionExamScore,
     Exam,
     Grade,
     News,
@@ -18,7 +20,10 @@ from .models import (
     Payment,
     PaymentMethod,
     Question,
+    ScoreBoard,
+    StudyPlan,
     Subject,
+    UserAnswer,
     Video,
 )
 
@@ -476,3 +481,222 @@ class AppHeaderTextAdmin(admin.ModelAdmin):
     list_filter = ("grade", "is_active")
     search_fields = ("text", "grade__name")
     readonly_fields = ("id", "created_at", "updated_at")
+
+
+@admin.register(Competetion)
+class CompetetionAdmin(admin.ModelAdmin):
+    list_display = (
+        "name",
+        "is_closed",
+        "is_archived",
+        "exams_count",
+        "grades_count",
+        "participants_count",
+        "created_at",
+    )
+    list_filter = ("is_closed", "is_archived", "created_at")
+    search_fields = ("name",)
+    list_editable = ("is_closed", "is_archived")
+    filter_horizontal = ("exams", "grades")
+    readonly_fields = ("created_at", "updated_at")
+    date_hierarchy = "created_at"
+
+    def exams_count(self, obj):
+        return obj.exams.count()
+
+    exams_count.short_description = "Exams Count"
+
+    def grades_count(self, obj):
+        return obj.grades.count()
+
+    grades_count.short_description = "Grades Count"
+
+    def participants_count(self, obj):
+        return obj.score_boards.count()
+
+    participants_count.short_description = "Participants"
+
+
+@admin.register(UserAnswer)
+class UserAnswerAdmin(admin.ModelAdmin):
+    list_display = (
+        "user_phone",
+        "exam_name",
+        "question_preview",
+        "answer_preview",
+        "is_correct",
+        "created_at",
+    )
+    list_filter = ("is_correct", "created_at", "exam__exam_type", "exam__subject")
+    search_fields = (
+        "user__phone_number",
+        "exam__name",
+        "question__content",
+        "answer__content",
+    )
+    readonly_fields = ("is_correct", "created_at", "updated_at")
+    date_hierarchy = "created_at"
+    raw_id_fields = ("user", "exam", "question", "answer")
+
+    def user_phone(self, obj):
+        return obj.user.phone_number if obj.user else "Anonymous"
+
+    user_phone.short_description = "User Phone"
+    user_phone.admin_order_field = "user__phone_number"
+
+    def exam_name(self, obj):
+        return obj.exam.name
+
+    exam_name.short_description = "Exam"
+    exam_name.admin_order_field = "exam__name"
+
+    def question_preview(self, obj):
+        return (
+            obj.question.content[:50] + "..."
+            if len(obj.question.content) > 50
+            else obj.question.content
+        )
+
+    question_preview.short_description = "Question"
+
+    def answer_preview(self, obj):
+        return obj.answer.content
+
+    answer_preview.short_description = "Answer"
+
+    def get_queryset(self, request):
+        return (
+            super()
+            .get_queryset(request)
+            .select_related("user", "exam", "question", "answer")
+        )
+
+
+@admin.register(CompetitionExamScore)
+class CompetitionExamScoreAdmin(admin.ModelAdmin):
+    list_display = (
+        "user_phone",
+        "competetion_name",
+        "exam_name",
+        "score",
+        "correct_answers",
+        "total_questions",
+        "percentage",
+        "updated_at",
+    )
+    list_filter = ("competetion", "exam", "updated_at")
+    search_fields = (
+        "user__phone_number",
+        "competetion__name",
+        "exam__name",
+    )
+    readonly_fields = (
+        "score",
+        "correct_answers",
+        "total_questions",
+        "created_at",
+        "updated_at",
+    )
+    autocomplete_fields = ("user", "competetion", "exam")
+    ordering = ("-score", "-updated_at")
+
+    def user_phone(self, obj):
+        return obj.user.phone_number if obj.user else "Anonymous"
+
+    user_phone.short_description = "User Phone"
+    user_phone.admin_order_field = "user__phone_number"
+
+    def competetion_name(self, obj):
+        return obj.competetion.name
+
+    competetion_name.short_description = "Competition"
+    competetion_name.admin_order_field = "competetion__name"
+
+    def exam_name(self, obj):
+        return obj.exam.name
+
+    exam_name.short_description = "Exam"
+    exam_name.admin_order_field = "exam__name"
+
+    def percentage(self, obj):
+        if obj.total_questions > 0:
+            return f"{(obj.correct_answers / obj.total_questions * 100):.1f}%"
+        return "0%"
+
+    percentage.short_description = "Percentage"
+
+    def get_queryset(self, request):
+        return (
+            super().get_queryset(request).select_related("user", "competetion", "exam")
+        )
+
+
+@admin.register(ScoreBoard)
+class ScoreBoardAdmin(admin.ModelAdmin):
+    list_display = (
+        "user_phone",
+        "competetion_name",
+        "score",
+        "exams_completed",
+        "rank",
+        "updated_at",
+    )
+    list_filter = ("competetion", "updated_at")
+    search_fields = (
+        "user__phone_number",
+        "competetion__name",
+    )
+    readonly_fields = ("score", "created_at", "updated_at")
+    raw_id_fields = ("user", "competetion")
+    ordering = ("-score", "-updated_at")
+
+    def user_phone(self, obj):
+        return obj.user.phone_number if obj.user else "Anonymous"
+
+    user_phone.short_description = "User Phone"
+    user_phone.admin_order_field = "user__phone_number"
+
+    def competetion_name(self, obj):
+        return obj.competetion.name
+
+    competetion_name.short_description = "Competition"
+    competetion_name.admin_order_field = "competetion__name"
+
+    def exams_completed(self, obj):
+        return obj.competetion.exam_scores.filter(user=obj.user).count()
+
+    exams_completed.short_description = "Exams Completed"
+
+    def rank(self, obj):
+        """Calculate user's rank in the competition"""
+        higher_scores = ScoreBoard.objects.filter(
+            competetion=obj.competetion, score__gt=obj.score
+        ).count()
+        return higher_scores + 1
+
+    rank.short_description = "Rank"
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("user", "competetion")
+
+
+@admin.register(StudyPlan)
+class StudyPlanAdmin(admin.ModelAdmin):
+    list_display = (
+        "user",
+        "title",
+        "subject",
+        "due_date",
+        "is_completed",
+        "repeat_days",
+        "start_date",
+        "end_date",
+        "created_at",
+        "updated_at",
+        "completed_dates",
+    )
+    list_filter = ("is_completed", "created_at", "updated_at")
+    search_fields = ("user", "title", "subject")
+    readonly_fields = ("created_at", "updated_at")
+    date_hierarchy = "created_at"
+    autocomplete_fields = ("user",)

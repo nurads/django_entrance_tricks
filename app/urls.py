@@ -2,6 +2,8 @@ from django.urls import path
 from rest_framework.routers import DefaultRouter
 
 from .views import (
+    AppHeaderTextViewset,
+    CompetetionViewset,
     ExamViewset,
     FAQViewset,
     GradeViewset,
@@ -12,7 +14,9 @@ from .views import (
     PaymentMethodViewset,
     PaymentViewset,
     QuestionViewset,
+    StudyPlanViewset,
     SubjectViewset,
+    UserAnswerViewset,
     VideoViewset,
     delete_account,
     delete_account_success,
@@ -34,6 +38,10 @@ router.register(r"notes", NoteViewset, basename="notes")
 router.register(r"videos", VideoViewset, basename="videos")
 router.register(r"notifications", NotificationViewset, basename="notifications")
 router.register(r"faqs", FAQViewset, basename="faqs")
+router.register(r"competitions", CompetetionViewset, basename="competitions")
+router.register(r"user-answers", UserAnswerViewset, basename="user-answers")
+router.register(r"app-header-texts", AppHeaderTextViewset, basename="app-header-texts")
+router.register(r"study-plans", StudyPlanViewset, basename="study-plans")
 urlpatterns = router.urls
 urlpatterns += [
     path("privacy-policy/", privacy_policy, name="privacy-policy"),
