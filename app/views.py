@@ -556,6 +556,8 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
             .annotate(rank=Window(expression=Rank(), order_by=F("score").desc()))
             .order_by("-score", "updated_at")[:10]
         )
+        for entry in leaderboard:
+            entry["user_image"] = request.build_absolute_uri(entry["user_image"])
         return Response(leaderboard)
 
 

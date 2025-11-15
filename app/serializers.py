@@ -520,7 +520,9 @@ class LeaderboardEntrySerializer(serializers.ModelSerializer):
     competition_name = serializers.CharField(source="competetion.name", read_only=True)
     exam_name = serializers.CharField(source="exam.name", read_only=True)
     user_name = serializers.CharField(source="user.name", read_only=True)
-    user_image = serializers.SerializerMethodField()
+    user_image = serializers.CharField(
+        source="user.profile_picture.url", read_only=True
+    )
 
     class Meta:
         model = CompetitionExamScore
@@ -537,10 +539,6 @@ class LeaderboardEntrySerializer(serializers.ModelSerializer):
             "user_name",
             "user_image",
         ]
-
-    def get_user_image(self, obj):
-        get_absolute_uri = self.context.get("request").build_absolute_uri
-        return obj.user.profile_picture.url if obj.user.profile_picture else None
 
 
 class StudyPlanSerializer(serializers.ModelSerializer):
