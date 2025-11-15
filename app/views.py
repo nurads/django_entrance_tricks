@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
@@ -556,8 +557,9 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
             .annotate(rank=Window(expression=Rank(), order_by=F("score").desc()))
             .order_by("-score", "updated_at")[:10]
         )
+        domain = request.build_absolute_uri("/")[:-1]
         for entry in leaderboard:
-            entry["user_image"] = request.build_absolute_uri(entry["user_image"])
+            entry["user_image"] = f"{domain}{settings.MEDIA_URL}{entry['user_image']}"
         return Response(leaderboard)
 
 
