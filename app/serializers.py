@@ -332,6 +332,8 @@ class AppHeaderTextSerializer(serializers.ModelSerializer):
             "gradient_start_color",
             "gradient_end_color",
             "grade",
+            "show_tag_line_text",
+            "tag_line_text",
             "telegram_channel_url",
         ]
 
