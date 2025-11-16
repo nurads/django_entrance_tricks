@@ -316,6 +316,8 @@ class AppHeaderText(models.Model):
         null=True,
         blank=True,
     )
+    tag_line_text_color = ColorField(blank=True, null=True)
+    text_color = ColorField(blank=True, null=True)
     show_tag_line_text = models.BooleanField(default=False)
     tag_line_text = models.CharField(max_length=255, blank=True, null=True)
     telegram_channel_url = models.URLField(blank=True, null=True)

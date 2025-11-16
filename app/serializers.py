@@ -331,6 +331,8 @@ class AppHeaderTextSerializer(serializers.ModelSerializer):
             "text",
             "gradient_start_color",
             "gradient_end_color",
+            "tag_line_text_color",
+            "text_color",
             "grade",
             "show_tag_line_text",
             "tag_line_text",
