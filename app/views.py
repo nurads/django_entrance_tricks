@@ -572,7 +572,7 @@ class AppHeaderTextViewset(viewsets.ReadOnlyModelViewSet):
         grade_id = self.request.query_params.get("grade")
         if grade_id:
             queryset = queryset.filter(grade=grade_id)
-        return queryset.distinct()
+        return queryset.distinct().order_by("-created_at")
 
     @extend_schema(
         summary="Get app header texts by grade",
