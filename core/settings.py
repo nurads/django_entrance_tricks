@@ -90,7 +90,7 @@ DATABASES = {
         "CONN_MAX_AGE": None,
         "OPTIONS": parse_qs(postgres_url.query),
     },
-    "default": {
+    "dev": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
     },
