@@ -90,6 +90,7 @@ class ExamSerializer(serializers.ModelSerializer):
             "subject",
             "date",
             "exam_type",
+            'mode_type',
             "given_time_in_minutes",
             "total_questions",
             "created_at",
