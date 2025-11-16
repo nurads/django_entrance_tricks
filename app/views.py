@@ -506,12 +506,6 @@ class NotificationViewset(viewsets.ModelViewSet):
         return Notification.objects.filter(Q(user=user) | Q(type="system"))
 
 
-class AppHeaderTextViewset(viewsets.mixins.ListModelMixin, viewsets.GenericViewSet):
-    serializer_class = AppHeaderTextSerializer
-    queryset = AppHeaderText.objects.filter(is_active=True)
-    permission_classes = [AllowAny]
-
-
 class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
     queryset = Competetion.objects.all()
     serializer_class = CompetetionSerializer
@@ -573,7 +567,24 @@ class AppHeaderTextViewset(viewsets.ReadOnlyModelViewSet):
     queryset = AppHeaderText.objects.filter(is_active=True)
     permission_classes = [AllowAny]
 
-    filterset_fields = ["grade"]
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        grade_id = self.request.query_params.get("grade")
+        if grade_id:
+            queryset = queryset.filter(grade=grade_id)
+        return queryset.distinct()
+
+    @extend_schema(
+        summary="Get app header texts by grade",
+        description="Get app header texts by grade",
+        parameters=[
+            OpenApiParameter(
+                name="grade", description="Grade ID", required=False, type=str
+            ),
+        ],
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
 
 
 class StudyPlanViewset(viewsets.ModelViewSet):
