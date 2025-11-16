@@ -121,6 +121,9 @@ class SubjectViewset(viewsets.ReadOnlyModelViewSet):
         grade_id = self.request.query_params.get("grade")
         if grade_id:
             return Subject.objects.filter(grades__in=[grade_id], is_active=True)
+        user = self.request.user
+        if user.is_authenticated and user.is_staff:
+            return Subject.objects.filter(is_active=True)
         return Subject.objects.filter(is_active=True)
 
     @extend_schema(
@@ -150,6 +153,7 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         queryset = super().get_queryset()
+        user = self.request.user
         exam_type = self.request.query_params.get("exam_type")
         subject_id = self.request.query_params.get("subject")
         grade_id = self.request.query_params.get("grade")
@@ -167,7 +171,8 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
             queryset = queryset.filter(chapter=chapter_id)
         if exclude_exam_type:
             queryset = queryset.exclude(~Q(exam_type=exclude_exam_type))
-        if only_unlocked:
+        if only_unlocked and user.is_authenticated and not user.is_staff:
+
             queryset = queryset.filter(
                 Q(subject__devices__device_id=device_id, exam_type="quiz")
                 | Q(subject__is_free=True, exam_type="quiz")

@@ -63,6 +63,9 @@ class SubjectSerializer(serializers.ModelSerializer):
 
     def get_is_locked(self, obj):
         device_id = self.context.get("request").query_params.get("device")
+        user = self.context.get("request").user
+        if user.is_authenticated and user.is_staff:
+            return False
         if not device_id:
             return True
         return not (obj.devices.filter(device_id=device_id).exists() or obj.is_free)
@@ -96,6 +99,9 @@ class ExamSerializer(serializers.ModelSerializer):
 
     def get_is_locked(self, obj):
         device_id = self.context.get("request").query_params.get("device")
+        user = self.context.get("request").user
+        if user.is_authenticated and user.is_staff:
+            return False
         if not device_id:
             return
 
@@ -133,6 +139,8 @@ class PackageSerializer(serializers.ModelSerializer):
     def get_is_locked(self, obj):
         user = self.context.get("request").user
         device = self.context.get("request").query_params.get("device")
+        if user.is_staff:
+            return False
         if user.is_anonymous:
             return True
         if not device:
@@ -248,6 +256,9 @@ class NoteReadSerializer(serializers.ModelSerializer):
 
     def get_is_locked(self, obj):
         device_id = self.context.get("request").query_params.get("device")
+        user = self.context.get("request").user
+        if user.is_staff:
+            return False
         if not device_id:
             return True
         subject = obj.subject
@@ -267,8 +278,13 @@ class VideoReadSerializer(serializers.ModelSerializer):
 
     def get_file(self, obj):
         device_id = self.context.get("request").query_params.get("device")
+        request = self.context.get("request")
         if not device_id:
             return None
+
+        user = self.context.get("request").user
+        if user.is_authenticated and user.is_staff:
+            return request.build_absolute_uri(obj.file.url)
 
         subject = obj.subject
         if not subject:
@@ -284,6 +300,9 @@ class VideoReadSerializer(serializers.ModelSerializer):
 
     def get_is_locked(self, obj):
         device_id = self.context.get("request").query_params.get("device")
+        user = self.context.get("request").user
+        if user.is_authenticated and user.is_staff:
+            return False
         if not device_id:
             return True
         subject = obj.subject
