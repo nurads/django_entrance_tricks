@@ -614,7 +614,7 @@ class UserAnswerViewset(CreateModelMixin, GenericViewSet):
         url_path="bulk-submit",
     )
     def bulk_submit(self, request, *args, **kwargs):
-        user_answers = UserAnswerSerializer(data=request.data, many=True)
+        user_answers = UserAnswerSerializer(data=request.data, many=True,context={'request': request})
         user_answers.is_valid(raise_exception=True)
         user_answers.save()
         return Response(status=status.HTTP_200_OK)
