@@ -262,7 +262,7 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
             | Q(exam__is_free=True)
             | Q(exam__subject__devices__device_id=device_id, exam__exam_type="quiz")
             | Q(exam__subject__is_free=True, exam__exam_type="quiz")
-            | Q(exam__mode_type="exam_mode")
+            | Q(exam__mode_type="exam_mode") | Q(exam__mode_type="both")
         )
 
         return queryset.distinct()
