@@ -161,6 +161,7 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
         chapter_id = self.request.query_params.get("chapter")
         only_unlocked = self.request.query_params.get("only_unlocked")
         device_id = self.request.query_params.get("device")
+        mode_type = self.request.query_params.get("mode_type")
         if exam_type:
             queryset = queryset.filter(exam_type=exam_type)
         if subject_id:
@@ -179,6 +180,8 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
                 | Q(devices__device_id=device_id)
                 | Q(is_free=True)
             )
+        if mode_type:
+            queryset = queryset.filter(Q(mode_type=mode_type) | Q(mode_type="both"))
         return queryset.distinct()
 
     @extend_schema(
