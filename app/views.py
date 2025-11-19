@@ -34,6 +34,7 @@ from .models import (
     StudyPlan,
     Subject,
     UserAnswer,
+    UserExamAttempt,
     Video,
 )
 from .serializers import (
@@ -235,6 +236,16 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
             .order_by("-score", "updated_at")[:10]
         )
         return Response(leaderboard)
+
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path="submit",
+    )
+    def attempt(self, request, *args, **kwargs):
+        exam = self.get_object()
+        UserExamAttempt.objects.get_or_create(user=request.user, exam=exam)
+        return Response(status=status.HTTP_200_OK)
 
 
 class QuestionViewset(viewsets.ReadOnlyModelViewSet):
@@ -614,7 +625,9 @@ class UserAnswerViewset(CreateModelMixin, GenericViewSet):
         url_path="bulk-submit",
     )
     def bulk_submit(self, request, *args, **kwargs):
-        user_answers = UserAnswerSerializer(data=request.data, many=True,context={'request': request})
+        user_answers = UserAnswerSerializer(
+            data=request.data, many=True, context={"request": request}
+        )
         user_answers.is_valid(raise_exception=True)
         user_answers.save()
         return Response(status=status.HTTP_200_OK)

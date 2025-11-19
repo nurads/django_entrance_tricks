@@ -457,3 +457,25 @@ class StudyPlan(models.Model):
     end_date = models.DateTimeField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class UserExamAttempt(models.Model):
+    user = models.ForeignKey(
+        "account.User",
+        on_delete=models.CASCADE,
+        related_name="user_exam_attempts",
+        null=True,
+        blank=True,
+    )
+    exam = models.ForeignKey(
+        Exam, on_delete=models.CASCADE, related_name="user_exam_attempts"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+        unique_together = ["user", "exam"]
+
+    def __str__(self):
+        return f"{self.user} - {self.exam.name}"

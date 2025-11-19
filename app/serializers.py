@@ -22,6 +22,7 @@ from .models import (
     StudyPlan,
     Subject,
     UserAnswer,
+    UserExamAttempt,
     Video,
 )
 
@@ -81,6 +82,7 @@ class ExamSerializer(serializers.ModelSerializer):
     subject = SubjectSerializer(read_only=True)
     is_locked = serializers.SerializerMethodField()
     total_questions = serializers.SerializerMethodField()
+    has_user_attempted = serializers.SerializerMethodField()
 
     class Meta:
         model = Exam
@@ -120,6 +122,12 @@ class ExamSerializer(serializers.ModelSerializer):
 
     def get_total_questions(self, obj):
         return obj.questions.count()
+
+    def get_has_user_attempted(self, obj):
+        user = self.context.get("request").user
+        if user.is_anonymous:
+            return False
+        return UserExamAttempt.objects.filter(user=user, exam=obj).exists()
 
 
 class PackageSerializer(serializers.ModelSerializer):
