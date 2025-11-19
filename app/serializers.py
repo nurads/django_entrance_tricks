@@ -80,6 +80,7 @@ class ChapterSerializer(serializers.ModelSerializer):
 class ExamSerializer(serializers.ModelSerializer):
     subject = SubjectSerializer(read_only=True)
     is_locked = serializers.SerializerMethodField()
+    total_questions = serializers.SerializerMethodField()
 
     class Meta:
         model = Exam
@@ -116,6 +117,9 @@ class ExamSerializer(serializers.ModelSerializer):
             )
 
         return not (obj.devices.filter(device_id=device_id).exists() | obj.is_free)
+
+    def get_total_questions(self, obj):
+        return obj.questions.count()
 
 
 class PackageSerializer(serializers.ModelSerializer):

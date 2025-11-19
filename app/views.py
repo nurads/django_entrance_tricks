@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db.models import F, Q, Sum, Value
 from django.db.models.expressions import Window
-from django.db.models.functions import Concat, Rank
+from django.db.models.functions import Concat, DenseRank, Rank
 from django.shortcuts import redirect, render
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods
@@ -262,6 +262,7 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
             | Q(exam__is_free=True)
             | Q(exam__subject__devices__device_id=device_id, exam__exam_type="quiz")
             | Q(exam__subject__is_free=True, exam__exam_type="quiz")
+            | Q(exam__mode_type="exam_mode")
         )
 
         return queryset.distinct()
@@ -563,6 +564,43 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
         for entry in leaderboard:
             entry["user_image"] = f"{domain}{settings.MEDIA_URL}{entry['user_image']}"
         return Response(leaderboard)
+
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path="users/stats",
+    )
+    def get_users_stats(self, request, *args, **kwargs):
+        users_stats = ScoreBoard.objects.annotate(
+            rank=Window(
+                expression=DenseRank(),
+                order_by=[F("score").desc(), F("updated_at").asc()],
+            ),
+        )
+        user_stats = (
+            users_stats.filter(user_id=request.user.id)
+            .order_by("-score", "updated_at")
+            .first()
+        )
+
+        if user_stats:
+            return Response(
+                {
+                    "exams_taken": user_stats.competetion.exam_scores.filter(
+                        user_id=request.user.id
+                    ).count(),
+                    "total_score": user_stats.score,
+                    "rank": user_stats.rank,
+                }
+            )
+        else:
+            return Response(
+                {
+                    "exams_taken": 0,
+                    "total_score": 0,
+                    "rank": 0,
+                }
+            )
 
 
 class UserAnswerViewset(CreateModelMixin, GenericViewSet):
