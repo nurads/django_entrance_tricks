@@ -95,7 +95,7 @@ class ExamSerializer(serializers.ModelSerializer):
             "exam_type",
             "mode_type",
             "given_time_in_minutes",
-            "has_user_attempted"
+            "has_user_attempted",
             "total_questions",
             "created_at",
             "updated_at",
