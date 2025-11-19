@@ -9,7 +9,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import viewsets
+from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.mixins import CreateModelMixin
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -607,6 +607,18 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
 class UserAnswerViewset(CreateModelMixin, GenericViewSet):
     serializer_class = UserAnswerSerializer
     permission_classes = [IsAuthenticated]
+
+    @action(
+        detail=False,
+        methods=["post"],
+        url_path="bulk-submit",
+    )
+    def bulk_submit(self, request, *args, **kwargs):
+        user_answers = request.data.get("user_answers", [])
+        user_answers = UserAnswerSerializer(data=user_answers, many=True)
+        user_answers.is_valid(raise_exception=True)
+        user_answers.save()
+        return Response(status=status.HTTP_200_OK)
 
 
 class AppHeaderTextViewset(viewsets.ReadOnlyModelViewSet):
