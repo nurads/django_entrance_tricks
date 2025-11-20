@@ -108,7 +108,7 @@ class ExamSerializer(serializers.ModelSerializer):
         if user.is_authenticated and user.is_staff:
             return False
         if not device_id:
-            return
+            return True
 
         if obj.exam_type == "quiz":
             subject = obj.subject
