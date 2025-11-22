@@ -388,7 +388,7 @@ class PaymentAdmin(admin.ModelAdmin):
         "successful",
         "created_at",
     )
-    list_filter = ("successful", "created_at", "method__bank_name")
+    list_filter = ("successful", "created_at", "method__bank_name", "package__name")
     search_fields = ("user__phone_number", "package__name", "method__bank_name")
     readonly_fields = ("created_at",)
     date_hierarchy = "created_at"
