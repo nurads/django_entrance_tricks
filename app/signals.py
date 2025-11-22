@@ -1,14 +1,20 @@
 from django.contrib import messages
 from django.db.models import Avg, Count, Q, Sum
-from django.db.models.signals import m2m_changed, post_save
+from django.db.models.signals import m2m_changed, post_delete, post_save
 from django.dispatch import Signal, receiver
 
+from .cache_utils import (
+    invalidate_cache_pattern,
+    invalidate_exam_cache,
+    invalidate_grade_cache,
+)
 from .models import (
     Competetion,
     CompetitionExamScore,
     Exam,
     Package,
     Payment,
+    Question,
     ScoreBoard,
     Subject,
     UserAnswer,
@@ -133,6 +139,9 @@ def calculate_user_score(sender, instance, created, **kwargs):
                 score_board.score = total_score
                 score_board.save()
 
+            # Invalidate leaderboard cache
+            invalidate_cache_pattern(f"leaderboard:competition:{competition.id}")
+
             # # Generate suggestions based on performance
             # if score < 60:  # If score is below 60%
             #     generate_suggestions_for_user(instance.user, instance.exam)
@@ -140,6 +149,69 @@ def calculate_user_score(sender, instance, created, **kwargs):
     except Exception as e:
         print(f"Error calculating user score: {str(e)}")
         # In a production environment, you might want to log this error
+
+
+# Cache invalidation signals
+@receiver(post_save, sender=Exam)
+def invalidate_exam_cache_on_save(sender, instance, **kwargs):
+    """Invalidate exam-related caches when an exam is saved."""
+    invalidate_exam_cache(instance.id)
+
+    # Invalidate grade caches if exam is associated with grades
+    for grade in instance.grades.all():
+        invalidate_grade_cache(grade.id)
+
+
+@receiver(post_delete, sender=Exam)
+def invalidate_exam_cache_on_delete(sender, instance, **kwargs):
+    """Invalidate exam-related caches when an exam is deleted."""
+    invalidate_exam_cache(instance.id)
+
+    # Invalidate grade caches
+    for grade in instance.grades.all():
+        invalidate_grade_cache(grade.id)
+
+
+@receiver(post_save, sender=Question)
+def invalidate_question_cache_on_save(sender, instance, **kwargs):
+    """Invalidate question caches when a question is saved."""
+    invalidate_exam_cache(instance.exam_id)
+
+
+@receiver(post_delete, sender=Question)
+def invalidate_question_cache_on_delete(sender, instance, **kwargs):
+    """Invalidate question caches when a question is deleted."""
+    invalidate_exam_cache(instance.exam_id)
+
+
+@receiver(m2m_changed, sender=Exam.grades.through)
+def invalidate_exam_grade_cache(sender, instance, action, **kwargs):
+    """Invalidate grade caches when exam-grade relationships change."""
+    if action in ["post_add", "post_remove", "post_clear"]:
+        invalidate_exam_cache(instance.id)
+
+        # Invalidate all grade caches
+        for grade in instance.grades.all():
+            invalidate_grade_cache(grade.id)
+
+
+@receiver(post_save, sender=Subject)
+def invalidate_subject_cache_on_save(sender, instance, **kwargs):
+    """Invalidate subject caches when a subject is saved."""
+    invalidate_cache_pattern("subjects:")
+
+
+@receiver(post_save, sender=Package)
+def invalidate_package_cache_on_save(sender, instance, **kwargs):
+    """Invalidate package caches when a package is saved."""
+    invalidate_cache_pattern("packages:")
+
+
+@receiver(post_save, sender=CompetitionExamScore)
+def invalidate_leaderboard_cache_on_score_update(sender, instance, **kwargs):
+    """Invalidate leaderboard cache when scores are updated."""
+    invalidate_cache_pattern(f"leaderboard:competition:{instance.competetion_id}")
+    invalidate_cache_pattern(f"leaderboard:exam:{instance.exam_id}")
 
 
 # def generate_suggestions_for_user(user, exam=None):

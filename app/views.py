@@ -1,13 +1,16 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.db.models import F, Q, Sum, Value
+from django.db.models import F, Prefetch, Q, Sum, Value
 from django.db.models.expressions import Window
 from django.db.models.functions import Concat, DenseRank, Rank
 from django.shortcuts import redirect, render
+from django.views.decorators.cache import cache_page
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods
+from django.views.decorators.vary import vary_on_headers
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -16,6 +19,14 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from .cache_utils import (
+    CacheManager,
+    cache_exam_questions,
+    cache_exams_by_grade,
+    get_cache_key,
+    invalidate_exam_cache,
+    invalidate_grade_cache,
+)
 from .models import (
     FAQ,
     AppHeaderText,
@@ -66,7 +77,11 @@ User = get_user_model()
 
 
 class PackageViewset(viewsets.ReadOnlyModelViewSet):
-    queryset = Package.objects.filter(is_active=True)
+    queryset = (
+        Package.objects.filter(is_active=True)
+        .select_related("grade")
+        .prefetch_related("exams", "subjects", "users", "devices")
+    )
     serializer_class = PackageSerializer
     filterset_fields = ["grade", "subjects"]
     search_fields = ["name", "description"]
@@ -75,7 +90,6 @@ class PackageViewset(viewsets.ReadOnlyModelViewSet):
     pagination_class = None  # Disable pagination for simplicity
 
     def get_queryset(self):
-
         queryset = super().get_queryset()
 
         grade = self.request.query_params.get("grade")
@@ -97,7 +111,21 @@ class PackageViewset(viewsets.ReadOnlyModelViewSet):
         ],
     )
     def list(self, request, *args, **kwargs):
-        return super().list(request, *args, **kwargs)
+        # Cache packages list
+        grade = request.query_params.get("grade", "")
+        subject = request.query_params.get("subject", "")
+        cache_key = get_cache_key("packages", grade=grade, subject=subject)
+
+        cached_response = cache.get(cache_key)
+        if cached_response:
+            return Response(cached_response)
+
+        response = super().list(request, *args, **kwargs)
+
+        # Cache for 30 minutes
+        cache.set(cache_key, response.data, settings.CACHE_TTL.get("packages", 1800))
+
+        return response
 
 
 class GradeViewset(viewsets.ReadOnlyModelViewSet):
@@ -121,11 +149,17 @@ class SubjectViewset(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         grade_id = self.request.query_params.get("grade")
         if grade_id:
-            return Subject.objects.filter(grades__in=[grade_id], is_active=True)
+            return Subject.objects.filter(
+                grades__in=[grade_id], is_active=True
+            ).prefetch_related("grades", "devices")
         user = self.request.user
         if user.is_authenticated and user.is_staff:
-            return Subject.objects.filter(is_active=True)
-        return Subject.objects.filter(is_active=True)
+            return Subject.objects.filter(is_active=True).prefetch_related(
+                "grades", "devices"
+            )
+        return Subject.objects.filter(is_active=True).prefetch_related(
+            "grades", "devices"
+        )
 
     @extend_schema(
         summary="Get subjects by device",
@@ -140,11 +174,34 @@ class SubjectViewset(viewsets.ReadOnlyModelViewSet):
         ],
     )
     def list(self, request, *args, **kwargs):
+        # Cache subjects by grade
+        grade_id = request.query_params.get("grade", "")
+
+        if grade_id:
+            cache_key = get_cache_key("subjects", "grade", grade_id)
+
+            cached_response = cache.get(cache_key)
+            if cached_response:
+                return Response(cached_response)
+
+            response = super().list(request, *args, **kwargs)
+
+            # Cache for 1 hour
+            cache.set(
+                cache_key, response.data, settings.CACHE_TTL.get("subjects", 3600)
+            )
+
+            return response
+
         return super().list(request, *args, **kwargs)
 
 
 class ExamViewset(viewsets.ReadOnlyModelViewSet):
-    queryset = Exam.objects.all()
+    queryset = (
+        Exam.objects.all()
+        .select_related("subject", "chapter")
+        .prefetch_related("grades", "devices", "questions")
+    )
     serializer_class = ExamSerializer
     filterset_fields = ["subject", "date", "exam_type", "is_active"]
     search_fields = ["name", "exam_type"]
@@ -207,6 +264,33 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
         ],
     )
     def list(self, request, *args, **kwargs):
+        # Cache exams per grade
+        grade_id = request.query_params.get("grade", "")
+        exam_type = request.query_params.get("exam_type", "")
+        subject_id = request.query_params.get("subject", "")
+        chapter_id = request.query_params.get("chapter", "")
+
+        if grade_id:
+            cache_key = cache_exams_by_grade(
+                int(grade_id) if grade_id else 0,
+                exam_type=exam_type,
+                subject=subject_id,
+                chapter=chapter_id,
+            )
+
+            cached_response = cache.get(cache_key)
+            if cached_response:
+                return Response(cached_response)
+
+            response = super().list(request, *args, **kwargs)
+
+            # Cache for 15 minutes
+            cache.set(
+                cache_key, response.data, settings.CACHE_TTL.get("exams_per_grade", 900)
+            )
+
+            return response
+
         return super().list(request, *args, **kwargs)
 
     @action(
@@ -249,7 +333,11 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
 
 
 class QuestionViewset(viewsets.ReadOnlyModelViewSet):
-    queryset = Question.objects.all().prefetch_related("choices")
+    queryset = (
+        Question.objects.all()
+        .select_related("exam", "exam__subject")
+        .prefetch_related("choices")
+    )
     serializer_class = QuestionSerializer
     filterset_fields = ["exam", "is_active"]
     search_fields = ["content"]
@@ -292,6 +380,29 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
         ],
     )
     def list(self, request, *args, **kwargs):
+        # Cache questions per exam
+        exam_id = request.query_params.get("exam", "")
+        device_id = request.query_params.get("device", "")
+
+        if exam_id:
+            cache_key = cache_exam_questions(int(exam_id))
+            cache_key = f"{cache_key}:{device_id}"  # Add device to cache key
+
+            cached_response = cache.get(cache_key)
+            if cached_response:
+                return Response(cached_response)
+
+            response = super().list(request, *args, **kwargs)
+
+            # Cache for 30 minutes
+            cache.set(
+                cache_key,
+                response.data,
+                settings.CACHE_TTL.get("questions_per_exam", 1800),
+            )
+
+            return response
+
         return super().list(request, *args, **kwargs)
 
 
@@ -306,7 +417,9 @@ class PaymentMethodViewset(viewsets.ReadOnlyModelViewSet):
 
 
 class PaymentViewset(viewsets.ModelViewSet):
-    queryset = Payment.objects.all()
+    queryset = Payment.objects.all().select_related(
+        "user", "package", "device", "method"
+    )
     permission_classes = [IsAuthenticated]
     serializer_class = PaymentSerializer
     filterset_fields = ["package", "user", "method"]
@@ -348,7 +461,12 @@ class NewsViewset(
 
 
 class NoteViewset(viewsets.ReadOnlyModelViewSet):
-    queryset = Note.objects.filter(file__isnull=False).exclude(file="")
+    queryset = (
+        Note.objects.filter(file__isnull=False)
+        .exclude(file="")
+        .select_related("chapter", "chapter__subject", "subject")
+        .prefetch_related("grades")
+    )
     serializer_class = NoteReadSerializer
     filterset_fields = ["chapter", "is_active"]
     search_fields = ["title", "content"]
@@ -399,7 +517,7 @@ class NoteViewset(viewsets.ReadOnlyModelViewSet):
 
 
 class VideoViewset(viewsets.ReadOnlyModelViewSet):
-    queryset = Video.objects.filter(is_active=True)
+    queryset = Video.objects.filter(is_active=True).select_related("subject", "chapter")
     serializer_class = VideoReadSerializer
     filterset_fields = ["chapter", "is_active", "subject"]
     search_fields = ["title", "content"]
@@ -513,7 +631,7 @@ def delete_account_success(request):
 
 
 class NotificationViewset(viewsets.ModelViewSet):
-    queryset = Notification.objects.all()
+    queryset = Notification.objects.all().select_related("user")
     serializer_class = NotificationSerializer
     permission_classes = [IsAuthenticated]
     filterset_fields = ["user", "is_read"]
@@ -528,7 +646,9 @@ class NotificationViewset(viewsets.ModelViewSet):
 
 
 class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
-    queryset = Competetion.objects.all()
+    queryset = Competetion.objects.all().prefetch_related(
+        "exams", "grades", "exam_scores"
+    )
     serializer_class = CompetetionSerializer
     permission_classes = [IsAuthenticated]
     filterset_fields = ["is_closed", "is_archived"]
@@ -553,8 +673,17 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
     )
     def get_leaderboard_entries(self, request, *args, **kwargs):
         competetion = self.get_object()
+
+        # Cache leaderboard
+        cache_key = get_cache_key("leaderboard", "competition", competetion.id)
+        cached_response = cache.get(cache_key)
+
+        if cached_response:
+            return Response(cached_response)
+
         leaderboard = (
-            competetion.exam_scores.values(
+            competetion.exam_scores.select_related("user")
+            .values(
                 "user_id",
             )
             .annotate(
@@ -575,6 +704,10 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
         domain = request.build_absolute_uri("/")[:-1]
         for entry in leaderboard:
             entry["user_image"] = f"{domain}{settings.MEDIA_URL}{entry['user_image']}"
+
+        # Cache for 5 minutes
+        cache.set(cache_key, leaderboard, settings.CACHE_TTL.get("leaderboard", 300))
+
         return Response(leaderboard)
 
     @action(
@@ -669,4 +802,4 @@ class StudyPlanViewset(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        return StudyPlan.objects.filter(user=user)
+        return StudyPlan.objects.filter(user=user).select_related("user")

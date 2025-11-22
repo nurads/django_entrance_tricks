@@ -168,3 +168,5 @@ medias/
 *.crt
 *.csr
 *.key
+
+gitignore/

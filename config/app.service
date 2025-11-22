@@ -11,7 +11,7 @@ Group=www-data
 
 RuntimeDirectory=/root/app
 WorkingDirectory=/root/app
-ExecStart=/root/app/env/bin/gunicorn core.wsgi:app -c config/gunicorn.conf.py
+ExecStart=/root/app/env/bin/gunicorn core.asgi:app -c config/gunicorn.conf.py
 ExecReload=/bin/kill -s HUP $MAINPID
 KillMode=mixed
 TimeoutStopSec=5

@@ -3,10 +3,11 @@
 import multiprocessing
 
 # Bind to all interfaces on port 8000 (adjust as needed)
-bind = "unix:/run/app.sock"
+# bind = "unix:/run/app.sock"
+bind = "0.0.0.0:8000"
 
 # Worker class (sync is default; you can switch to "gevent" or "uvicorn.workers.UvicornWorker" for ASGI apps)
-worker_class = "sync"
+worker_class = "uvicorn.workers.UvicornWorker"
 
 # Recommended formula: (2 x $num_cores) + 1
 workers = multiprocessing.cpu_count() * 2 + 1

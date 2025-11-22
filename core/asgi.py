@@ -6,11 +6,10 @@ from channels.security.websocket import AllowedHostsOriginValidator
 from django.core.asgi import get_asgi_application
 from django.urls import path
 
-from auth.urls import auth_router
-
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "core.settings")
 
 asgi_app = get_asgi_application()
+
 
 app = ProtocolTypeRouter(
     {
@@ -20,16 +19,9 @@ app = ProtocolTypeRouter(
         "websocket": AllowedHostsOriginValidator(
             URLRouter(
                 [
-                    path("test/", auth_router),
                     path(
                         "dev",
-                        AuthMiddlewareStack(
-                            URLRouter(
-                                [
-                                    path("auth/", auth_router),
-                                ]
-                            )
-                        ),
+                        AuthMiddlewareStack(URLRouter([])),
                     ),
                 ]
             )

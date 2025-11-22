@@ -159,6 +159,35 @@ ADMIN = ("Murad", "nuradhussen082@gmail.com")
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
 CELERY_BACKEND_URL = os.getenv("CELERY_BACKEND_URL", "redis://localhost:6379/0")
 
+# Redis Cache Configuration
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": os.getenv("DJANGO_REDIS_URL", "redis://localhost:6379/1"),
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+            "PARSER_CLASS": "redis.connection.HiredisParser",
+            "CONNECTION_POOL_KWARGS": {"max_connections": 50},
+            "SOCKET_CONNECT_TIMEOUT": 5,
+            "SOCKET_TIMEOUT": 5,
+            "COMPRESSOR": "django_redis.compressors.zlib.ZlibCompressor",
+            "IGNORE_EXCEPTIONS": True,
+        },
+        "KEY_PREFIX": "django_entrance",
+        "TIMEOUT": 300,  # 5 minutes default
+    }
+}
+
+# Cache time settings (in seconds)
+CACHE_TTL = {
+    "default": 60 * 5,  # 5 minutes
+    "questions_per_exam": 60 * 30,  # 30 minutes
+    "exams_per_grade": 60 * 15,  # 15 minutes
+    "subjects": 60 * 60,  # 1 hour
+    "packages": 60 * 30,  # 30 minutes
+    "leaderboard": 60 * 5,  # 5 minutes
+}
+
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(days=90),
