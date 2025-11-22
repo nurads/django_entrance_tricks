@@ -147,6 +147,14 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
+CSRF_TRUSTED_ORIGINS = [
+    "https://entrancetricks.com",
+    "https://www.entrancetricks.com",
+    "https://api.entrancetricks.com",
+    "https://www.api.entrancetricks.com",
+    "http://localhost:8000",
+    *os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:3000").split(","),
+]
 EMAIL_USE_SSL = True
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = os.getenv("DJANGO_EMAIL_HOST")
