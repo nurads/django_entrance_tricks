@@ -1,4 +1,5 @@
 # .pre-commit-config.yaml
+exclude: '^test_optimizations\.py$'
 repos:
   - repo: https://github.com/psf/black
     rev: 24.4.0 # Check https://github.com/psf/black/releases for latest

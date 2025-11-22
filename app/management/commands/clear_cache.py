@@ -31,7 +31,9 @@ class Command(BaseCommand):
             self.stdout.write("Clearing all cache...")
             success = CacheManager.clear_all()
             if success:
-                self.stdout.write(self.style.SUCCESS("✓ All cache cleared successfully"))
+                self.stdout.write(
+                    self.style.SUCCESS("✓ All cache cleared successfully")
+                )
             else:
                 self.stdout.write(self.style.ERROR("✗ Failed to clear cache"))
             return
@@ -52,6 +54,5 @@ class Command(BaseCommand):
 
         invalidate_exam_cache()
         invalidate_grade_cache()
-        
-        self.stdout.write(self.style.SUCCESS("✓ Common caches cleared"))
 
+        self.stdout.write(self.style.SUCCESS("✓ Common caches cleared"))
