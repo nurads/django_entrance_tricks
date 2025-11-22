@@ -55,63 +55,22 @@ class Command(BaseCommand):
 
     def _warmup_exams(self):
         """Warm up exam caches per grade."""
-        self.stdout.write("Warming up exam caches per grade...")
-
-        grades = Grade.objects.filter(is_active=True)
-        total_cached = 0
-
-        for grade in grades:
-            # Get exams for this grade
-            exams = (
-                Exam.objects.filter(grades__in=[grade.id], is_active=True)
-                .select_related("subject", "chapter")
-                .prefetch_related("grades", "devices")
-            )
-
-            if exams.exists():
-                # Serialize and cache
-                serializer = ExamSerializer(exams, many=True)
-                cache_key = cache_exams_by_grade(grade.id)
-                cache_timeout = settings.CACHE_TTL.get("exams_per_grade", 900)
-
-                cache.set(cache_key, serializer.data, cache_timeout)
-                total_cached += 1
-
-                self.stdout.write(
-                    f"  ✓ Cached {exams.count()} exams for grade: {grade.name}"
-                )
-
         self.stdout.write(
-            self.style.SUCCESS(f"✓ Warmed up {total_cached} exam grade caches")
+            self.style.WARNING(
+                "Skipping exam cache warmup - exams are device-specific and require device_id in cache key"
+            )
+        )
+        self.stdout.write(
+            "  ℹ Exam caches will be populated on first user request with device_id"
         )
 
     def _warmup_questions(self):
         """Warm up question caches per exam."""
-        self.stdout.write("Warming up question caches per exam...")
-
-        exams = Exam.objects.filter(is_active=True)
-        total_cached = 0
-
-        for exam in exams:
-            # Get questions for this exam
-            questions = (
-                Question.objects.filter(exam_id=exam.id, is_active=True)
-                .select_related("exam", "exam__subject")
-                .prefetch_related("choices")
-            )
-
-            if questions.exists():
-                # Serialize and cache
-                serializer = QuestionSerializer(questions, many=True)
-                cache_key = cache_exam_questions(exam.id)
-                cache_timeout = settings.CACHE_TTL.get("questions_per_exam", 1800)
-
-                cache.set(cache_key, serializer.data, cache_timeout)
-                total_cached += 1
-
-                if total_cached % 10 == 0:
-                    self.stdout.write(f"  Cached questions for {total_cached} exams...")
-
         self.stdout.write(
-            self.style.SUCCESS(f"✓ Warmed up {total_cached} question caches")
+            self.style.WARNING(
+                "Skipping question cache warmup - questions are device-specific and require device_id in cache key"
+            )
+        )
+        self.stdout.write(
+            "  ℹ Question caches will be populated on first user request with device_id"
         )

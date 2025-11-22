@@ -111,7 +111,7 @@ class PackageViewset(viewsets.ReadOnlyModelViewSet):
         ],
     )
     def list(self, request, *args, **kwargs):
-        # Cache packages list
+        # Cache packages list (device-independent as packages are static)
         grade = request.query_params.get("grade", "")
         subject = request.query_params.get("subject", "")
         cache_key = get_cache_key("packages", grade=grade, subject=subject)
@@ -174,11 +174,15 @@ class SubjectViewset(viewsets.ReadOnlyModelViewSet):
         ],
     )
     def list(self, request, *args, **kwargs):
-        # Cache subjects by grade
+        # Cache subjects by grade and device
+        # SECURITY: Device ID is REQUIRED in cache key to ensure users only see
+        # subjects they have access to (locked vs unlocked content)
         grade_id = request.query_params.get("grade", "")
+        device_id = request.query_params.get("device", "")
 
-        if grade_id:
-            cache_key = get_cache_key("subjects", "grade", grade_id)
+        if grade_id and device_id:
+            # Include device_id in cache key for user-specific content
+            cache_key = get_cache_key("subjects", "grade", grade_id, device=device_id)
 
             cached_response = cache.get(cache_key)
             if cached_response:
@@ -264,18 +268,27 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
         ],
     )
     def list(self, request, *args, **kwargs):
-        # Cache exams per grade
+        # Cache exams per grade (considering device and lock status)
+        # SECURITY: Device ID and only_unlocked params are REQUIRED in cache key
+        # to ensure users only see exams they have access to (locked vs unlocked)
         grade_id = request.query_params.get("grade", "")
         exam_type = request.query_params.get("exam_type", "")
         subject_id = request.query_params.get("subject", "")
         chapter_id = request.query_params.get("chapter", "")
+        device_id = request.query_params.get("device", "")
+        only_unlocked = request.query_params.get("only_unlocked", "")
+        mode_type = request.query_params.get("mode_type", "")
 
-        if grade_id:
+        # Only cache if we have device_id to ensure user-specific content
+        if grade_id and device_id:
             cache_key = cache_exams_by_grade(
                 int(grade_id) if grade_id else 0,
                 exam_type=exam_type,
                 subject=subject_id,
                 chapter=chapter_id,
+                device=device_id,
+                only_unlocked=only_unlocked,
+                mode_type=mode_type,
             )
 
             cached_response = cache.get(cache_key)
@@ -381,10 +394,12 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
     )
     def list(self, request, *args, **kwargs):
         # Cache questions per exam
+        # SECURITY: Device ID is REQUIRED in cache key to ensure users only see
+        # questions they have access to (locked vs unlocked exams)
         exam_id = request.query_params.get("exam", "")
         device_id = request.query_params.get("device", "")
 
-        if exam_id:
+        if exam_id and device_id:
             cache_key = cache_exam_questions(int(exam_id))
             cache_key = f"{cache_key}:{device_id}"  # Add device to cache key
 

@@ -114,11 +114,15 @@ def cache_exam_questions(exam_id: int) -> str:
     """
     Generate cache key for exam questions.
 
+    IMPORTANT: When using this key, append device_id to ensure user-specific
+    content (locked/unlocked questions) is cached separately per device.
+    Example: f"{cache_exam_questions(exam_id)}:{device_id}"
+
     Args:
         exam_id: Exam ID
 
     Returns:
-        Cache key string
+        Cache key string (should be suffixed with device_id)
     """
     return get_cache_key("questions", "exam", exam_id)
 
@@ -127,9 +131,13 @@ def cache_exams_by_grade(grade_id: int, **filters) -> str:
     """
     Generate cache key for exams filtered by grade.
 
+    IMPORTANT: This MUST include device_id in filters to ensure user-specific
+    content (locked/unlocked exams) is cached separately per device.
+
     Args:
         grade_id: Grade ID
-        **filters: Additional filters (exam_type, subject_id, etc.)
+        **filters: Additional filters (exam_type, subject_id, device, only_unlocked, etc.)
+                  Must include 'device' parameter for security!
 
     Returns:
         Cache key string
