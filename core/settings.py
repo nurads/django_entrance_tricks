@@ -92,7 +92,7 @@ DATABASES = {
         "CONN_MAX_AGE": None,
         "OPTIONS": parse_qs(postgres_url.query),
     },
-    "dev": {
+    "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
     },
@@ -155,6 +155,10 @@ CSRF_TRUSTED_ORIGINS = [
     "http://localhost:8000",
     *os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:3000").split(","),
 ]
+
+# Trust proxy headers for HTTPS detection (required for ASGI behind reverse proxy)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 EMAIL_USE_SSL = True
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = os.getenv("DJANGO_EMAIL_HOST")

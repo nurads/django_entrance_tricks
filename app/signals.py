@@ -58,10 +58,31 @@ def handle_payment_approval(sender, user, package, amount, payment, **kwargs):
             # Add device to all subjects in the package
             for subject in package.subjects.all():
                 subject.devices.add(payment.device)
+                # Invalidate subject cache for this device (using glob pattern *)
+                invalidate_cache_pattern(
+                    f"subjects:grade:*:device_{payment.device.device_id}"
+                )
+                invalidate_cache_pattern(
+                    f"subjects:*:device_{payment.device.device_id}"
+                )
 
             # Add device to all exams in the package
             for exam in package.exams.all():
                 exam.devices.add(payment.device)
+                # Invalidate exam-related caches for this device
+                invalidate_exam_cache(exam.id)
+                # Invalidate device-specific question cache (matches questions:exam:{id}:device_{device_id})
+                invalidate_cache_pattern(
+                    f"questions:exam:{exam.id}:device_{payment.device.device_id}"
+                )
+                # Invalidate all device-specific exam caches
+                invalidate_cache_pattern("exams:grade:*:device_")
+                # Invalidate grade caches that might include this exam
+                for grade in exam.grades.all():
+                    invalidate_grade_cache(grade.id)
+
+            # Invalidate package cache
+            invalidate_cache_pattern("packages:")
 
         print(
             f"User {user.phone_number} has been added to package '{package.name}' after payment approval."
@@ -156,6 +177,10 @@ def calculate_user_score(sender, instance, created, **kwargs):
 def invalidate_exam_cache_on_save(sender, instance, **kwargs):
     """Invalidate exam-related caches when an exam is saved."""
     invalidate_exam_cache(instance.id)
+    # Invalidate all device-specific question caches for this exam
+    invalidate_cache_pattern(f"questions:exam:{instance.id}:")
+    # Invalidate all device-specific exam caches (using glob pattern *)
+    invalidate_cache_pattern("exams:grade:*:device_")
 
     # Invalidate grade caches if exam is associated with grades
     for grade in instance.grades.all():
@@ -166,6 +191,10 @@ def invalidate_exam_cache_on_save(sender, instance, **kwargs):
 def invalidate_exam_cache_on_delete(sender, instance, **kwargs):
     """Invalidate exam-related caches when an exam is deleted."""
     invalidate_exam_cache(instance.id)
+    # Invalidate all device-specific question caches for this exam
+    invalidate_cache_pattern(f"questions:exam:{instance.id}:")
+    # Invalidate all device-specific exam caches (using glob pattern *)
+    invalidate_cache_pattern("exams:grade:*:device_")
 
     # Invalidate grade caches
     for grade in instance.grades.all():
@@ -176,12 +205,18 @@ def invalidate_exam_cache_on_delete(sender, instance, **kwargs):
 def invalidate_question_cache_on_save(sender, instance, **kwargs):
     """Invalidate question caches when a question is saved."""
     invalidate_exam_cache(instance.exam_id)
+    # Invalidate all device-specific question caches for this exam
+    # Pattern matches: questions:exam:{exam_id}:{device_id}
+    invalidate_cache_pattern(f"questions:exam:{instance.exam_id}:")
 
 
 @receiver(post_delete, sender=Question)
 def invalidate_question_cache_on_delete(sender, instance, **kwargs):
     """Invalidate question caches when a question is deleted."""
     invalidate_exam_cache(instance.exam_id)
+    # Invalidate all device-specific question caches for this exam
+    # Pattern matches: questions:exam:{exam_id}:{device_id}
+    invalidate_cache_pattern(f"questions:exam:{instance.exam_id}:")
 
 
 @receiver(m2m_changed, sender=Exam.grades.through)
@@ -189,10 +224,39 @@ def invalidate_exam_grade_cache(sender, instance, action, **kwargs):
     """Invalidate grade caches when exam-grade relationships change."""
     if action in ["post_add", "post_remove", "post_clear"]:
         invalidate_exam_cache(instance.id)
+        # Invalidate all device-specific caches (using glob pattern *)
+        invalidate_cache_pattern(f"questions:exam:{instance.id}:")
+        invalidate_cache_pattern("exams:grade:*:device_")
 
         # Invalidate all grade caches
         for grade in instance.grades.all():
             invalidate_grade_cache(grade.id)
+
+
+@receiver(m2m_changed, sender=Exam.devices.through)
+def invalidate_exam_device_cache(sender, instance, action, **kwargs):
+    """Invalidate exam caches when device-exam relationships change."""
+    if action in ["post_add", "post_remove", "post_clear"]:
+        invalidate_exam_cache(instance.id)
+        # Invalidate all device-specific question caches for this exam
+        invalidate_cache_pattern(f"questions:exam:{instance.id}:")
+        # Invalidate all device-specific exam caches (using glob pattern *)
+        invalidate_cache_pattern("exams:grade:*:device_")
+        # Invalidate grade caches
+        for grade in instance.grades.all():
+            invalidate_grade_cache(grade.id)
+
+
+@receiver(m2m_changed, sender=Subject.devices.through)
+def invalidate_subject_device_cache(sender, instance, action, **kwargs):
+    """Invalidate subject caches when device-subject relationships change."""
+    if action in ["post_add", "post_remove", "post_clear"]:
+        # Invalidate all subject caches (device-specific)
+        invalidate_cache_pattern("subjects:")
+        # Also invalidate exam caches for exams in this subject
+        for exam in instance.exams.all():
+            invalidate_exam_cache(exam.id)
+            invalidate_cache_pattern(f"questions:exam:{exam.id}:")
 
 
 @receiver(post_save, sender=Subject)

@@ -137,6 +137,9 @@ class GradeViewset(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ["name"]
     ordering = ["name"]
 
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
 
 class SubjectViewset(viewsets.ReadOnlyModelViewSet):
     serializer_class = SubjectSerializer
@@ -400,8 +403,8 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
         device_id = request.query_params.get("device", "")
 
         if exam_id and device_id:
-            cache_key = cache_exam_questions(int(exam_id))
-            cache_key = f"{cache_key}:{device_id}"  # Add device to cache key
+            # Use consistent cache key format with device included
+            cache_key = get_cache_key("questions", "exam", exam_id, device=device_id)
 
             cached_response = cache.get(cache_key)
             if cached_response:

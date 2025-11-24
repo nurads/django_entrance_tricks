@@ -153,8 +153,9 @@ def invalidate_exam_cache(exam_id: Optional[int] = None):
         exam_id: Optional specific exam ID to invalidate
     """
     if exam_id:
-        # Invalidate specific exam
+        # Invalidate specific exam (including device-specific variants)
         invalidate_cache_pattern(f"questions:exam:{exam_id}")
+        invalidate_cache_pattern(f"questions:exam:{exam_id}:")
         invalidate_cache_pattern(f"exam:{exam_id}")
     else:
         # Invalidate all exam caches
