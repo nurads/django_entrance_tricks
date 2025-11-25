@@ -23,6 +23,7 @@ from .models import (
     ScoreBoard,
     StudyPlan,
     Subject,
+    Testimonial,
     UserAnswer,
     Video,
 )
@@ -75,6 +76,7 @@ class SubjectAdmin(admin.ModelAdmin):
     search_fields = ("name", "description")
     list_editable = ("is_active",)
     filter_horizontal = ("devices", "grades")
+    readonly_fields = ("devices",)
 
     def exams_count(self, obj):
         return obj.exams.count()
@@ -112,6 +114,7 @@ class ExamAdmin(admin.ModelAdmin):
     filter_horizontal = ("devices",)
     raw_id_fields = ("subject", "chapter")
     actions = ["copy_exams"]
+    readonly_fields = ("devices",)
 
     def questions_count(self, obj):
         return obj.questions.count()
@@ -339,7 +342,7 @@ class PackageAdmin(admin.ModelAdmin):
     search_fields = ("name", "description")
     list_editable = ("is_active", "price")
     filter_horizontal = ("exams", "subjects", "users", "devices")
-    readonly_fields = ("users",)
+    readonly_fields = ("users", "devices")
 
     def exams_count(self, obj):
         return obj.exams.count()
@@ -700,3 +703,13 @@ class StudyPlanAdmin(admin.ModelAdmin):
     readonly_fields = ("created_at", "updated_at")
     date_hierarchy = "created_at"
     autocomplete_fields = ("user",)
+
+
+@admin.register(Testimonial)
+class TestimonialAdmin(admin.ModelAdmin):
+    list_display = ("name", "title", "is_active", "created_at")
+    list_filter = ("is_active", "created_at")
+    search_fields = ("name", "title", "testimonial")
+    list_editable = ("is_active",)
+    readonly_fields = ("created_at", "updated_at")
+    date_hierarchy = "created_at"

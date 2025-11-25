@@ -479,3 +479,19 @@ class UserExamAttempt(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.exam.name}"
+
+
+class Testimonial(models.Model):
+    name = models.CharField(max_length=255)
+    title = models.CharField(max_length=255, blank=True, null=True)
+    image = models.ImageField(upload_to="testimonials/", blank=True, null=True)
+    testimonial = models.TextField()
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.name

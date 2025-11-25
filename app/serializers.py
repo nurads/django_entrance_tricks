@@ -21,6 +21,7 @@ from .models import (
     ScoreBoard,
     StudyPlan,
     Subject,
+    Testimonial,
     UserAnswer,
     UserExamAttempt,
     Video,
@@ -596,4 +597,19 @@ class StudyPlanSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
             "completed_dates",
+        ]
+
+
+class TestimonialSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Testimonial
+        fields = [
+            "id",
+            "name",
+            "title",
+            "image",
+            "testimonial",
+            "is_active",
+            "created_at",
+            "updated_at",
         ]

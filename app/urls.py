@@ -4,6 +4,7 @@ from rest_framework.routers import DefaultRouter
 from .views import (
     AppHeaderTextViewset,
     CompetetionViewset,
+    EntranceTricksStatsViewset,
     ExamViewset,
     FAQViewset,
     GradeViewset,
@@ -16,6 +17,7 @@ from .views import (
     QuestionViewset,
     StudyPlanViewset,
     SubjectViewset,
+    TestimonialViewset,
     UserAnswerViewset,
     VideoViewset,
     delete_account,
@@ -42,6 +44,12 @@ router.register(r"competitions", CompetetionViewset, basename="competitions")
 router.register(r"user-answers", UserAnswerViewset, basename="user-answers")
 router.register(r"app-header-texts", AppHeaderTextViewset, basename="app-header-texts")
 router.register(r"study-plans", StudyPlanViewset, basename="study-plans")
+router.register(r"testimonials", TestimonialViewset, basename="testimonials")
+router.register(
+    r"entrance-tricks-stats",
+    EntranceTricksStatsViewset,
+    basename="entrance-tricks-stats",
+)
 urlpatterns = router.urls
 urlpatterns += [
     path("privacy-policy/", privacy_policy, name="privacy-policy"),

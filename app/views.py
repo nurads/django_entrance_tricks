@@ -14,7 +14,7 @@ from django.views.decorators.vary import vary_on_headers
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
-from rest_framework.mixins import CreateModelMixin
+from rest_framework.mixins import CreateModelMixin, ListModelMixin
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
@@ -44,6 +44,7 @@ from .models import (
     ScoreBoard,
     StudyPlan,
     Subject,
+    Testimonial,
     UserAnswer,
     UserExamAttempt,
     Video,
@@ -67,6 +68,7 @@ from .serializers import (
     ScoreBoardSerializer,
     StudyPlanSerializer,
     SubjectSerializer,
+    TestimonialSerializer,
     UserAnswerSerializer,
     VideoReadSerializer,
 )
@@ -821,3 +823,34 @@ class StudyPlanViewset(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         return StudyPlan.objects.filter(user=user).select_related("user")
+
+
+class TestimonialViewset(viewsets.ReadOnlyModelViewSet):
+    queryset = Testimonial.objects.filter(is_active=True)
+    serializer_class = TestimonialSerializer
+    filterset_fields = ["is_active"]
+    search_fields = ["name", "title", "testimonial"]
+    ordering_fields = ["created_at"]
+    ordering = ["-created_at"]
+    pagination_class = None  # Disable pagination for simplicity
+
+
+class EntranceTricksStatsViewset(ListModelMixin, GenericViewSet):
+
+    pagination_class = None  # Disable pagination for simplicity
+
+    def list(self, request, *args, **kwargs):
+
+        exams = Exam.objects.filter()
+
+        students = User.objects.filter()
+
+        questions = Question.objects.filter()
+
+        return Response(
+            {
+                "practicexams": exams.count(),
+                "totalStudents": students.count(),
+                "questions": questions.count(),
+            }
+        )
