@@ -849,8 +849,8 @@ class EntranceTricksStatsViewset(ListModelMixin, GenericViewSet):
 
         return Response(
             {
-                "practicexams": exams.count(),
-                "totalStudents": students.count(),
+                "practice_exams": exams.count(),
+                "total_students": students.count(),
                 "questions": questions.count(),
             }
         )
