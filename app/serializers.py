@@ -21,6 +21,8 @@ from .models import (
     ScoreBoard,
     StudyPlan,
     Subject,
+    SuccessStory,
+    SuccessStoryCategory,
     Testimonial,
     UserAnswer,
     UserExamAttempt,
@@ -609,6 +611,46 @@ class TestimonialSerializer(serializers.ModelSerializer):
             "title",
             "image",
             "testimonial",
+            "is_active",
+            "created_at",
+            "updated_at",
+        ]
+
+
+class SuccessStoryCategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SuccessStoryCategory
+        fields = [
+            "id",
+            "name",
+            "description",
+            "is_active",
+            "created_at",
+            "updated_at",
+        ]
+
+
+class SuccessStorySerializer(serializers.ModelSerializer):
+    category = SuccessStoryCategorySerializer(read_only=True)
+    category_id = serializers.PrimaryKeyRelatedField(
+        queryset=SuccessStoryCategory.objects.filter(is_active=True),
+        source="category",
+        write_only=True,
+        required=False,
+    )
+
+    class Meta:
+        model = SuccessStory
+        fields = [
+            "id",
+            "title",
+            "content",
+            "category",
+            "category_id",
+            "image",
+            "student_name",
+            "student_photo",
+            "achievement",
             "is_active",
             "created_at",
             "updated_at",

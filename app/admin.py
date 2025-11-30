@@ -23,6 +23,8 @@ from .models import (
     ScoreBoard,
     StudyPlan,
     Subject,
+    SuccessStory,
+    SuccessStoryCategory,
     Testimonial,
     UserAnswer,
     Video,
@@ -713,3 +715,36 @@ class TestimonialAdmin(admin.ModelAdmin):
     list_editable = ("is_active",)
     readonly_fields = ("created_at", "updated_at")
     date_hierarchy = "created_at"
+
+
+@admin.register(SuccessStoryCategory)
+class SuccessStoryCategoryAdmin(admin.ModelAdmin):
+    list_display = ("name", "is_active", "success_stories_count", "created_at")
+    list_filter = ("is_active", "created_at")
+    search_fields = ("name", "description")
+    list_editable = ("is_active",)
+    readonly_fields = ("created_at", "updated_at")
+    date_hierarchy = "created_at"
+
+    def success_stories_count(self, obj):
+        return obj.success_stories.count()
+
+    success_stories_count.short_description = "Success Stories Count"
+
+
+@admin.register(SuccessStory)
+class SuccessStoryAdmin(admin.ModelAdmin):
+    list_display = (
+        "title",
+        "category",
+        "student_name",
+        "achievement",
+        "is_active",
+        "created_at",
+    )
+    list_filter = ("is_active", "category", "created_at")
+    search_fields = ("title", "content", "student_name", "achievement")
+    list_editable = ("is_active",)
+    readonly_fields = ("created_at", "updated_at")
+    date_hierarchy = "created_at"
+    raw_id_fields = ("category",)

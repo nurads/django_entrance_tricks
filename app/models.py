@@ -495,3 +495,44 @@ class Testimonial(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class SuccessStoryCategory(models.Model):
+    name = models.CharField(max_length=255, unique=True)
+    description = models.TextField(blank=True, null=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name_plural = "Success Story Categories"
+
+    def __str__(self):
+        return self.name
+
+
+class SuccessStory(models.Model):
+    title = models.CharField(max_length=255)
+    content = models.TextField()
+    category = models.ForeignKey(
+        SuccessStoryCategory,
+        on_delete=models.CASCADE,
+        related_name="success_stories",
+    )
+    image = models.ImageField(upload_to="success_stories/", blank=True, null=True)
+    student_name = models.CharField(max_length=255, blank=True, null=True)
+    student_photo = models.ImageField(
+        upload_to="success_stories/students/", blank=True, null=True
+    )
+    achievement = models.CharField(max_length=255, blank=True, null=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name_plural = "Success Stories"
+
+    def __str__(self):
+        return self.title

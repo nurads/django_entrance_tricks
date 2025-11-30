@@ -17,6 +17,8 @@ from .views import (
     QuestionViewset,
     StudyPlanViewset,
     SubjectViewset,
+    SuccessStoryCategoryViewset,
+    SuccessStoryViewset,
     TestimonialViewset,
     UserAnswerViewset,
     VideoViewset,
@@ -45,6 +47,12 @@ router.register(r"user-answers", UserAnswerViewset, basename="user-answers")
 router.register(r"app-header-texts", AppHeaderTextViewset, basename="app-header-texts")
 router.register(r"study-plans", StudyPlanViewset, basename="study-plans")
 router.register(r"testimonials", TestimonialViewset, basename="testimonials")
+router.register(
+    r"success-story-categories",
+    SuccessStoryCategoryViewset,
+    basename="success-story-categories",
+)
+router.register(r"success-stories", SuccessStoryViewset, basename="success-stories")
 router.register(
     r"entrance-tricks-stats",
     EntranceTricksStatsViewset,

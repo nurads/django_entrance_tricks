@@ -21,6 +21,8 @@ from app.admin import (
     PaymentMethodAdmin,
     QuestionAdmin,
     SubjectAdmin,
+    SuccessStoryAdmin,
+    SuccessStoryCategoryAdmin,
     VideoAdmin,
 )
 from app.models import (
@@ -35,6 +37,8 @@ from app.models import (
     PaymentMethod,
     Question,
     Subject,
+    SuccessStory,
+    SuccessStoryCategory,
     Video,
 )
 
@@ -95,3 +99,5 @@ admin_site.register(News, NewsAdmin)
 admin_site.register(Package, PackageAdmin)
 admin_site.register(PaymentMethod, PaymentMethodAdmin)
 admin_site.register(Payment, PaymentAdmin)
+admin_site.register(SuccessStoryCategory, SuccessStoryCategoryAdmin)
+admin_site.register(SuccessStory, SuccessStoryAdmin)

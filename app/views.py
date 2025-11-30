@@ -44,6 +44,8 @@ from .models import (
     ScoreBoard,
     StudyPlan,
     Subject,
+    SuccessStory,
+    SuccessStoryCategory,
     Testimonial,
     UserAnswer,
     UserExamAttempt,
@@ -68,6 +70,8 @@ from .serializers import (
     ScoreBoardSerializer,
     StudyPlanSerializer,
     SubjectSerializer,
+    SuccessStoryCategorySerializer,
+    SuccessStorySerializer,
     TestimonialSerializer,
     UserAnswerSerializer,
     VideoReadSerializer,
@@ -834,6 +838,33 @@ class TestimonialViewset(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ["created_at"]
     ordering = ["-created_at"]
     pagination_class = None  # Disable pagination for simplicity
+
+
+class SuccessStoryCategoryViewset(viewsets.ReadOnlyModelViewSet):
+    queryset = SuccessStoryCategory.objects.filter(is_active=True)
+    serializer_class = SuccessStoryCategorySerializer
+    filterset_fields = ["is_active"]
+    search_fields = ["name", "description"]
+    ordering_fields = ["name"]
+    ordering = ["name"]
+    pagination_class = None  # Disable pagination for simplicity
+
+
+class SuccessStoryViewset(viewsets.ReadOnlyModelViewSet):
+    queryset = SuccessStory.objects.filter(is_active=True).select_related("category")
+    serializer_class = SuccessStorySerializer
+    filterset_fields = ["category", "is_active"]
+    search_fields = ["title", "content", "student_name", "achievement"]
+    ordering_fields = ["created_at"]
+    ordering = ["-created_at"]
+    pagination_class = None  # Disable pagination for simplicity
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        category = self.request.query_params.get("category")
+        if category:
+            queryset = queryset.filter(category_id=category)
+        return queryset
 
 
 class EntranceTricksStatsViewset(ListModelMixin, GenericViewSet):
