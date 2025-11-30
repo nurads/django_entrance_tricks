@@ -114,18 +114,18 @@ class PackageViewset(viewsets.ReadOnlyModelViewSet):
     )
     def list(self, request, *args, **kwargs):
         # Cache packages list (device-independent as packages are static)
-        grade = request.query_params.get("grade", "")
-        subject = request.query_params.get("subject", "")
-        cache_key = get_cache_key("packages", grade=grade, subject=subject)
+        # grade = request.query_params.get("grade", "")
+        # subject = request.query_params.get("subject", "")
+        # cache_key = get_cache_key("packages", grade=grade, subject=subject)
 
-        cached_response = cache.get(cache_key)
-        if cached_response:
-            return Response(cached_response)
+        # cached_response = cache.get(cache_key)
+        # if cached_response:
+        #     return Response(cached_response)
 
         response = super().list(request, *args, **kwargs)
 
         # Cache for 30 minutes
-        cache.set(cache_key, response.data, settings.CACHE_TTL.get("packages", 1800))
+        # cache.set(cache_key, response.data, settings.CACHE_TTL.get("packages", 1800))
 
         return response
 
@@ -807,6 +807,7 @@ class AppHeaderTextViewset(viewsets.ReadOnlyModelViewSet):
             ),
         ],
     )
+    @cache_page(60 * 60)
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
