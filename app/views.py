@@ -771,6 +771,66 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
                 }
             )
 
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="user/stats",
+    )
+    def get_user_stats(self, request, *args, **kwargs):
+        """Get current user's stats for a specific competition"""
+        competetion = self.get_object()
+        user = request.user
+
+        # Get all exams in this competition
+        all_exams = competetion.exams.all().order_by("name")
+
+        # Get all exam scores for this user in this competition as a dictionary for quick lookup
+        exam_scores_dict = {
+            exam_score.exam_id: exam_score
+            for exam_score in CompetitionExamScore.objects.filter(
+                user=user, competetion=competetion
+            ).select_related("exam")
+        }
+
+        # Get or create scoreboard entry for this user and competition
+        score_board, created = ScoreBoard.objects.get_or_create(
+            user=user, competetion=competetion, defaults={"score": 0}
+        )
+
+        # Calculate total score from exam scores if scoreboard is 0 or was just created
+        if score_board.score == 0 or created:
+            total_score = sum(
+                exam_scores_dict[exam_id].score
+                for exam_id in exam_scores_dict.keys()
+            )
+            score_board.score = total_score
+            score_board.save()
+
+        # Calculate total score
+        total_score = score_board.score
+
+        # Build response data using the specified format - include all exams
+        exams_list = []
+        for exam in all_exams:
+            exam_score = exam_scores_dict.get(exam.id)
+            exams_list.append(
+                {
+                    "exam_name": exam.name,
+                    "score": exam_score.score if exam_score else 0,
+                    "total_questions": exam_score.total_questions if exam_score else 0,
+                    "correct_answers": exam_score.correct_answers if exam_score else 0,
+                }
+            )
+
+        response_data = {
+            "exams": exams_list,
+            "total_score": total_score,
+            "competition_name": competetion.name,
+            "competition_id": competetion.id,
+        }
+
+        return Response(response_data)
+
 
 class UserAnswerViewset(CreateModelMixin, GenericViewSet):
     serializer_class = UserAnswerSerializer
