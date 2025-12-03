@@ -7,6 +7,7 @@ from django.db.models import F, Prefetch, Q, Sum, Value
 from django.db.models.expressions import Window
 from django.db.models.functions import Concat, DenseRank, Rank
 from django.shortcuts import redirect, render
+from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods
@@ -800,8 +801,7 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
         # Calculate total score from exam scores if scoreboard is 0 or was just created
         if score_board.score == 0 or created:
             total_score = sum(
-                exam_scores_dict[exam_id].score
-                for exam_id in exam_scores_dict.keys()
+                exam_scores_dict[exam_id].score for exam_id in exam_scores_dict.keys()
             )
             score_board.score = total_score
             score_board.save()
@@ -871,7 +871,7 @@ class AppHeaderTextViewset(viewsets.ReadOnlyModelViewSet):
             ),
         ],
     )
-    @cache_page(60 * 60)
+    @method_decorator(cache_page(60 * 60))
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
