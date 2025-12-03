@@ -821,12 +821,15 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
                     "correct_answers": exam_score.correct_answers if exam_score else 0,
                 }
             )
+        
+        has_user_attempted = UserAnswer.objects.filter(user=user, exam__in=all_exams).exists()
 
         response_data = {
             "exams": exams_list,
             "total_score": total_score,
             "competition_name": competetion.name,
             "competition_id": competetion.id,
+            "has_user_attempted": has_user_attempted,
         }
 
         return Response(response_data)
