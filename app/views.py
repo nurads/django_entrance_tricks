@@ -816,7 +816,7 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
             exams_list.append(
                 {
                     "exam_name": exam.name,
-                    "score": exam_score.correct_answers if exam_score else 0,,
+                    "score": exam_score.correct_answers if exam_score else 0,
                     "total_questions":exam.questions.count() if exam_score else 0,
                     "correct_answers": exam_score.correct_answers if exam_score else 0,
                 }
