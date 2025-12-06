@@ -817,7 +817,7 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
                 {
                     "exam_name": exam.name,
                     "score": exam_score.score if exam_score else 0,
-                    "total_questions": exam_score.total_questions if exam_score else 0,
+                    "total_questions":exam.questions.count() if exam_score else 0,
                     "correct_answers": exam_score.correct_answers if exam_score else 0,
                 }
             )
