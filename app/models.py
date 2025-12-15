@@ -101,6 +101,17 @@ class Exam(models.Model):
         return self.name
 
 
+class QuestionInstruction(models.Model):
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.content[:50]  # Return first 50 characters of the instruction
+
+
 class Question(models.Model):
     exam = models.ForeignKey(Exam, on_delete=models.CASCADE, related_name="questions")
     image = models.ImageField(upload_to="questions/", blank=True, null=True)
@@ -108,6 +119,14 @@ class Question(models.Model):
     content = models.TextField()
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    instruction = models.ForeignKey(
+        QuestionInstruction,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="questions",
+    )
 
     class Meta:
         ordering = ["-created_at"]

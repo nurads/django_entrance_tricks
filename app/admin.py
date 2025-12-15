@@ -197,6 +197,7 @@ class QuestionAdmin(admin.ModelAdmin):
     search_fields = ("content", "exam__name")
     list_editable = ("is_active", "explanation")
     inlines = [ChoiceInline]
+    raw_id_fields = ("instruction",)
 
     def content_preview(self, obj):
         return obj.content[:100] + "..." if len(obj.content) > 100 else obj.content

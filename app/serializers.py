@@ -168,6 +168,7 @@ class PackageSerializer(serializers.ModelSerializer):
 class QuestionSerializer(serializers.ModelSerializer):
     choices = ChoiceSerializer(many=True, read_only=True)
     has_user_answered = serializers.SerializerMethodField()
+    instruction = serializers.StringRelatedField(source="instruction.content")
 
     class Meta:
         model = Question
@@ -175,6 +176,7 @@ class QuestionSerializer(serializers.ModelSerializer):
             "id",
             "content",
             "explanation",
+            "instruction",
             "exam",
             "choices",
             "image",

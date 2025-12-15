@@ -393,7 +393,7 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
             | Q(exam__mode_type="both")
         )
 
-        return queryset.distinct()
+        return queryset.distinct().order_by("id")
 
     @extend_schema(
         summary="Get questions by device",
