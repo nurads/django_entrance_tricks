@@ -184,30 +184,33 @@ class SubjectViewset(viewsets.ReadOnlyModelViewSet):
         ],
     )
     def list(self, request, *args, **kwargs):
-        # Cache subjects by grade and device
-        # SECURITY: Device ID is REQUIRED in cache key to ensure users only see
-        # subjects they have access to (locked vs unlocked content)
-        grade_id = request.query_params.get("grade", "")
-        device_id = request.query_params.get("device", "")
-
-        if grade_id and device_id:
-            # Include device_id in cache key for user-specific content
-            cache_key = get_cache_key("subjects", "grade", grade_id, device=device_id)
-
-            cached_response = cache.get(cache_key)
-            if cached_response:
-                return Response(cached_response)
-
-            response = super().list(request, *args, **kwargs)
-
-            # Cache for 1 hour
-            cache.set(
-                cache_key, response.data, settings.CACHE_TTL.get("subjects", 3600)
-            )
-
-            return response
-
         return super().list(request, *args, **kwargs)
+
+    # def list(self, request, *args, **kwargs):
+    #     # Cache subjects by grade and device
+    #     # SECURITY: Device ID is REQUIRED in cache key to ensure users only see
+    #     # subjects they have access to (locked vs unlocked content)
+    #     grade_id = request.query_params.get("grade", "")
+    #     device_id = request.query_params.get("device", "")
+
+    #     if grade_id and device_id:
+    #         # Include device_id in cache key for user-specific content
+    #         cache_key = get_cache_key("subjects", "grade", grade_id, device=device_id)
+
+    #         cached_response = cache.get(cache_key)
+    #         if cached_response:
+    #             return Response(cached_response)
+
+    #         response = super().list(request, *args, **kwargs)
+
+    #         # Cache for 1 hour
+    #         cache.set(
+    #             cache_key, response.data, settings.CACHE_TTL.get("subjects", 3600)
+    #         )
+
+    #         return response
+
+    #     return super().list(request, *args, **kwargs)
 
 
 class ExamViewset(viewsets.ReadOnlyModelViewSet):
@@ -281,6 +284,8 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
         # Cache exams per grade (considering device and lock status)
         # SECURITY: Device ID and only_unlocked params are REQUIRED in cache key
         # to ensure users only see exams they have access to (locked vs unlocked)
+
+        return super().list(request, *args, **kwargs)
         grade_id = request.query_params.get("grade", "")
         exam_type = request.query_params.get("exam_type", "")
         subject_id = request.query_params.get("subject", "")
@@ -817,12 +822,14 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
                 {
                     "exam_name": exam.name,
                     "score": exam_score.correct_answers if exam_score else 0,
-                    "total_questions":exam.questions.count() if exam_score else 0,
+                    "total_questions": exam.questions.count() if exam_score else 0,
                     "correct_answers": exam_score.correct_answers if exam_score else 0,
                 }
             )
-        
-        has_user_attempted = UserAnswer.objects.filter(user=user, exam__in=all_exams).exists()
+
+        has_user_attempted = UserAnswer.objects.filter(
+            user=user, exam__in=all_exams
+        ).exists()
 
         response_data = {
             "exams": exams_list,
