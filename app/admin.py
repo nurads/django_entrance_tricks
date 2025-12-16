@@ -1,3 +1,4 @@
+from dis import Instruction
 from django.contrib import admin, messages
 from django.db.models import Count
 from django.urls import reverse
@@ -20,6 +21,7 @@ from .models import (
     Payment,
     PaymentMethod,
     Question,
+    QuestionInstruction,
     ScoreBoard,
     StudyPlan,
     Subject,
@@ -213,6 +215,13 @@ class QuestionAdmin(admin.ModelAdmin):
         return obj.choices.filter(is_correct=True).count()
 
     correct_choices_count.short_description = "Correct Choices"
+
+
+@admin.register(QuestionInstruction)
+class QuestionInstructionAdmin(admin.ModelAdmin):
+    list_display = ("content", "created_at")
+    list_filter = ("created_at",)
+    search_fields = ("content",)
 
 
 @admin.register(Choice)
