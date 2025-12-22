@@ -549,7 +549,7 @@ class UserAnswerAdmin(admin.ModelAdmin):
         "question__content",
         "answer__content",
     )
-    readonly_fields = ("is_correct", "created_at", "updated_at")
+    readonly_fields = ("created_at", "updated_at")
     date_hierarchy = "created_at"
     raw_id_fields = ("user", "exam", "question", "answer")
 
