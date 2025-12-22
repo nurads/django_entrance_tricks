@@ -808,12 +808,11 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
         )
 
         # Calculate total score from exam scores if scoreboard is 0 or was just created
-        if score_board.score == 0 or created:
-            total_score = sum(
-                exam_scores_dict[exam_id].score for exam_id in exam_scores_dict.keys()
-            )
-            score_board.score = total_score
-            score_board.save()
+        total_score = sum(
+            exam_scores_dict[exam_id].score for exam_id in exam_scores_dict.keys()
+        )
+        score_board.score = total_score
+        score_board.save()
 
         # Calculate total score
         total_score = score_board.score
@@ -826,7 +825,7 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
                 {
                     "exam_name": exam.name,
                     "score": exam_score.correct_answers if exam_score else 0,
-                    "total_questions": exam.questions.count() if exam_score else 0,
+                    "total_questions": exam.questions.count(),
                     "correct_answers": exam_score.correct_answers if exam_score else 0,
                 }
             )
