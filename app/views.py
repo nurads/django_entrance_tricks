@@ -383,15 +383,19 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
 
         if exam_id:
             queryset = queryset.filter(exam_id=exam_id)
-
-        queryset = queryset.filter(
-            Q(exam__devices__device_id=device_id)
-            | Q(exam__is_free=True)
-            | Q(exam__subject__devices__device_id=device_id, exam__exam_type="quiz")
-            | Q(exam__subject__is_free=True, exam__exam_type="quiz")
-            | Q(exam__mode_type="exam_mode")
-            | Q(exam__mode_type="both")
-        )
+            
+        if self.request.user.is_authenticated and self.request.user.is_staff:
+            queryset = queryset.all()
+            
+        else:
+            queryset = queryset.filter(
+                Q(exam__devices__device_id=device_id)
+                | Q(exam__is_free=True)
+                | Q(exam__subject__devices__device_id=device_id, exam__exam_type="quiz")
+                | Q(exam__subject__is_free=True, exam__exam_type="quiz")
+                | Q(exam__mode_type="exam_mode")
+                | Q(exam__mode_type="both")
+            )
 
         return queryset.distinct().order_by("id")
 
