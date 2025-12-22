@@ -835,6 +835,8 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
         ).exists()
 
         total_questions = sum(exam.questions.count() for exam in all_exams)
+        
+        total_score = sum(exam.score for exam in exams_list)
 
         response_data = {
             "exams": exams_list,
