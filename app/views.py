@@ -835,12 +835,16 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
             user=user, exam__in=all_exams
         ).exists()
 
+        total_questions = sum(exam.questions.count() for exam in all_exams)
+
         response_data = {
             "exams": exams_list,
             "total_score": total_score,
+            "average_score": total_score / total_questions if total_questions > 0 else 0,
             "competition_name": competetion.name,
             "competition_id": competetion.id,
             "has_user_attempted": has_user_attempted,
+            "total_questions": total_questions,
         }
 
         return Response(response_data)
