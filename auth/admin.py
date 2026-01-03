@@ -16,7 +16,6 @@ class UserAdmin(BaseUserAdmin):
         "first_name",
         "last_name",
         "email",
-        "registered_by",
         "is_active",
         "is_staff",
         "date_joined",
@@ -128,10 +127,12 @@ class AgentAdmin(admin.ModelAdmin):
         "user__last_name",
         "bank_name",
         "account_name",
+        "referral_code",
     )
     readonly_fields = (
         "coins",
         "earnings",
+        "referral_code",
         "created_at",
         "updated_at",
         "approved_at",
@@ -188,6 +189,13 @@ class AgentAdmin(admin.ModelAdmin):
             "Bank Information",
             {
                 "fields": ("bank_name", "bank_account_number", "account_name"),
+                "classes": ("wide",),
+            },
+        ),
+        (
+            "Referral Code",
+            {
+                "fields": ("referral_code",),
                 "classes": ("wide",),
             },
         ),

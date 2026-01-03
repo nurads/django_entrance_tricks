@@ -274,6 +274,12 @@ class Payment(models.Model):
     receipt = models.FileField(upload_to="payments/", blank=True, null=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     successful = models.BooleanField(default=False)
+    referral_code = models.CharField(
+        max_length=5,
+        null=True,
+        blank=True,
+        help_text="Referral code used for this payment (case-insensitive)",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

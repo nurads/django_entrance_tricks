@@ -220,6 +220,13 @@ class PaymentSerializer(serializers.ModelSerializer):
         slug_field="device_id", queryset=Device.objects.all()
     )
     receipt = serializers.FileField(required=True, allow_empty_file=False)
+    referral_code = serializers.CharField(
+        max_length=5,
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        help_text="Optional referral code (case-insensitive)",
+    )
 
     class Meta:
         model = Payment
@@ -233,8 +240,24 @@ class PaymentSerializer(serializers.ModelSerializer):
             "user",
             "method",
             "receipt",
+            "referral_code",
         ]
         read_only_fields = ["created_at", "successful"]
+
+    def validate_referral_code(self, value):
+        """Validate referral code if provided"""
+        if value:
+            value = value.upper().strip()
+            # Check if agent with this referral code exists and is approved
+            from auth.models import Agent
+
+            if not Agent.objects.filter(
+                referral_code__iexact=value, is_approved=True
+            ).exists():
+                raise serializers.ValidationError(
+                    "Invalid or unapproved referral code."
+                )
+        return value
 
 
 class NewsSerializer(serializers.ModelSerializer):

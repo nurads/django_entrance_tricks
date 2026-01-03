@@ -402,11 +402,17 @@ class PaymentAdmin(admin.ModelAdmin):
         "package",
         "amount",
         "method",
+        "referral_code",
         "successful",
         "created_at",
     )
     list_filter = ("successful", "created_at", "method__bank_name", "package__name")
-    search_fields = ("user__phone_number", "package__name", "method__bank_name")
+    search_fields = (
+        "user__phone_number",
+        "package__name",
+        "method__bank_name",
+        "referral_code",
+    )
     readonly_fields = ("created_at",)
     date_hierarchy = "created_at"
     actions = ["approve_payments", "mark_payments_successful", "mark_payments_failed"]

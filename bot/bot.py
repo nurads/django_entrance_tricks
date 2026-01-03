@@ -829,6 +829,11 @@ def handle_receipt(message: Message):
             except Device.DoesNotExist:
                 device = None
 
+        # Get referral code from session data if provided
+        referral_code = session.registration_data.get("referral_code")
+        if referral_code:
+            referral_code = referral_code.upper().strip()
+
         # Get the largest photo
         photo = message.photo[-1]
         file_info = bot.get_file(photo.file_id)
@@ -850,6 +855,7 @@ def handle_receipt(message: Message):
                 amount=package.price,
                 successful=False,  # Will be verified by admin
                 receipt=ContentFile(response.content, name=file_name),
+                referral_code=referral_code,
             )
         else:
             # Create payment record without receipt if download fails
@@ -860,6 +866,7 @@ def handle_receipt(message: Message):
                 device=device,
                 amount=package.price,
                 successful=False,
+                referral_code=referral_code,
             )
 
         # Clear session

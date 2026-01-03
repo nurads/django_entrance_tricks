@@ -1,3 +1,6 @@
+import secrets
+import string
+
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.validators import FileExtensionValidator, RegexValidator
 from django.db import models
@@ -79,14 +82,6 @@ class User(AbstractUser):
     username = None
     is_phone_verified = models.BooleanField(default=False)
 
-    registered_by = models.ForeignKey(
-        "self",
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="registered_users",
-    )
-
     objects = UserManager()
 
     REQUIRED_FIELDS = ["first_name"]
@@ -99,6 +94,16 @@ class Agent(models.Model):
     def upload_to(self, filename):
         return f"user_documents/{filename}"
 
+    @staticmethod
+    def generate_referral_code():
+        """Generate a unique 5-character alphanumeric referral code."""
+        alphabet = string.ascii_uppercase + string.digits
+        while True:
+            code = "".join(secrets.choice(alphabet) for _ in range(5))
+            # Check case-insensitive uniqueness
+            if not Agent.objects.filter(referral_code__iexact=code).exists():
+                return code
+
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="agent")
     id_document = models.ImageField(upload_to=upload_to)
     coins = models.IntegerField(default=0)
@@ -110,8 +115,23 @@ class Agent(models.Model):
     bank_name = models.CharField(max_length=255, null=True, blank=True)
     bank_account_number = models.CharField(max_length=255, null=True, blank=True)
     account_name = models.CharField(max_length=255, null=True, blank=True)
+    referral_code = models.CharField(
+        max_length=5,
+        unique=True,
+        null=True,
+        blank=True,
+        help_text="Unique 5-character alphanumeric referral code (case-insensitive)",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        if not self.referral_code:
+            self.referral_code = self.generate_referral_code()
+        # Ensure referral code is stored in uppercase for consistency
+        if self.referral_code:
+            self.referral_code = self.referral_code.upper()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.user.phone_number} - {self.id_document}"

@@ -78,9 +78,6 @@ class RegisterSerializer(serializers.ModelSerializer):
     gradeId = serializers.PrimaryKeyRelatedField(
         queryset=Grade.objects.all(), write_only=True, required=True
     )
-    agent_id = serializers.IntegerField(
-        write_only=True, required=False, allow_null=True
-    )
 
     class GradeSerializer(serializers.ModelSerializer):
         class Meta:
@@ -108,17 +105,8 @@ class RegisterSerializer(serializers.ModelSerializer):
         grade = obj.grades.first()
         return {"id": grade.id, "name": grade.name}
 
-    def validate_agent_id(self, value):
-        if value is not None:
-            try:
-                agent = Agent.objects.get(id=value, is_approved=True)
-            except Agent.DoesNotExist:
-                raise serializers.ValidationError("Invalid or unapproved agent ID.")
-        return value
-
     def create(self, validated_data):
         grade = validated_data.pop("gradeId")
-        agent_id = validated_data.pop("agent_id", None)
 
         user = super().create(validated_data)
         refresh = RefreshToken.for_user(user)
@@ -129,15 +117,6 @@ class RegisterSerializer(serializers.ModelSerializer):
             "access": str(access),
         }
         user.grades.set([grade])
-
-        # Set registered_by if agent_id is provided
-        if agent_id:
-            try:
-                agent = Agent.objects.get(id=agent_id, is_approved=True)
-                user.registered_by = agent.user
-                user.save()
-            except Agent.DoesNotExist:
-                pass  # Agent validation already handled in validate_agent_id
 
         return user
 
@@ -211,6 +190,7 @@ class AgentStatusSerializer(serializers.ModelSerializer):
             "bank_name",
             "bank_account_number",
             "account_name",
+            "referral_code",
             "created_at",
             "updated_at",
         ]
@@ -227,6 +207,7 @@ class AgentStatusSerializer(serializers.ModelSerializer):
             "bank_name",
             "bank_account_number",
             "account_name",
+            "referral_code",
             "created_at",
             "updated_at",
         ]

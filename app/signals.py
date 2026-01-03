@@ -90,18 +90,18 @@ def handle_payment_approval(sender, user, package, amount, payment, **kwargs):
             # Invalidate package cache
             invalidate_cache_pattern("packages:")
 
-        # Award coins to agent if user was registered by an agent
-        if Agent and user.registered_by:
+        # Award coins to agent if payment has a referral code
+        if Agent and payment.referral_code:
             try:
                 agent = Agent.objects.filter(
-                    user=user.registered_by, is_approved=True
+                    referral_code__iexact=payment.referral_code, is_approved=True
                 ).first()
                 if agent and package.invite_point > 0:
                     # Award coins based on package's invite_point
                     agent.coins += package.invite_point
                     agent.save()
                     print(
-                        f"Agent {agent.user.phone_number} awarded {package.invite_point} coins for user {user.phone_number}'s purchase of package '{package.name}'."
+                        f"Agent {agent.user.phone_number} (referral: {agent.referral_code}) awarded {package.invite_point} coins for user {user.phone_number}'s purchase of package '{package.name}'."
                     )
             except Exception as e:
                 print(f"Error awarding coins to agent: {str(e)}")
