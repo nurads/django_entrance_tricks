@@ -78,7 +78,9 @@ class RegisterSerializer(serializers.ModelSerializer):
     gradeId = serializers.PrimaryKeyRelatedField(
         queryset=Grade.objects.all(), write_only=True, required=True
     )
-    agent_id = serializers.IntegerField(write_only=True, required=False, allow_null=True)
+    agent_id = serializers.IntegerField(
+        write_only=True, required=False, allow_null=True
+    )
 
     class GradeSerializer(serializers.ModelSerializer):
         class Meta:
@@ -162,13 +164,31 @@ class AgentApplicationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Agent
-        fields = ["id_document", "bank_name", "bank_account_number", "account_name", "user"]
-        read_only_fields = ["id", "user", "coins", "is_approved", "approved_at", "rejected_at", "rejected_reason", "created_at", "updated_at"]
+        fields = [
+            "id_document",
+            "bank_name",
+            "bank_account_number",
+            "account_name",
+            "user",
+        ]
+        read_only_fields = [
+            "id",
+            "user",
+            "coins",
+            "is_approved",
+            "approved_at",
+            "rejected_at",
+            "rejected_reason",
+            "created_at",
+            "updated_at",
+        ]
 
     def validate(self, attrs):
         user = self.context["request"].user
         if Agent.objects.filter(user=user).exists():
-            raise serializers.ValidationError("You have already applied to be an agent.")
+            raise serializers.ValidationError(
+                "You have already applied to be an agent."
+            )
         return attrs
 
 
@@ -216,7 +236,9 @@ class AgentStatusSerializer(serializers.ModelSerializer):
 
 
 class AgentRedemptionSerializer(serializers.ModelSerializer):
-    agent_phone = serializers.CharField(source="agent.user.phone_number", read_only=True)
+    agent_phone = serializers.CharField(
+        source="agent.user.phone_number", read_only=True
+    )
     agent_name = serializers.SerializerMethodField()
     processed_by_name = serializers.SerializerMethodField()
 

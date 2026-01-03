@@ -11,7 +11,9 @@ router = DefaultRouter()
 router.register(r"", AuthViewset, basename="auth")
 router.register(r"device", DeviceViewset, basename="device")
 router.register(r"agent", AgentViewset, basename="agent")
-router.register(r"agent/redemption", AgentRedemptionViewset, basename="agent-redemption")
+router.register(
+    r"agent/redemption", AgentRedemptionViewset, basename="agent-redemption"
+)
 
 
 urlpatterns = router.urls + []

@@ -21,4 +21,3 @@ class Migration(migrations.Migration):
             new_name="coins_redeemed",
         ),
     ]
-

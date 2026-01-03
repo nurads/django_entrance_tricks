@@ -216,7 +216,10 @@ class Package(models.Model):
     description = models.TextField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
     duration_days = models.IntegerField(default=365)
-    invite_point = models.IntegerField(default=0, help_text="Points awarded to agent when a referred user purchases this package")
+    invite_point = models.IntegerField(
+        default=0,
+        help_text="Points awarded to agent when a referred user purchases this package",
+    )
     exams = models.ManyToManyField(Exam, related_name="packages", blank=True)
     subjects = models.ManyToManyField(Subject, related_name="packages", blank=True)
     grade = models.ForeignKey(

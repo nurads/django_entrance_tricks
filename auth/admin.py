@@ -1,9 +1,10 @@
+from decimal import Decimal
+
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.utils import timezone
 from django.utils.html import format_html
-from decimal import Decimal
 
 from .models import Agent, AgentRedemption, Device, User
 
@@ -121,7 +122,13 @@ class AgentAdmin(admin.ModelAdmin):
         "created_at_formatted",
     )
     list_filter = ("is_approved", "created_at", "bank_name")
-    search_fields = ("user__phone_number", "user__first_name", "user__last_name", "bank_name", "account_name")
+    search_fields = (
+        "user__phone_number",
+        "user__first_name",
+        "user__last_name",
+        "bank_name",
+        "account_name",
+    )
     readonly_fields = (
         "coins",
         "earnings",
@@ -132,35 +139,65 @@ class AgentAdmin(admin.ModelAdmin):
         "id_document_display",
         "status_summary",
     )
-    actions = ["approve_agents", "reject_agents", "reset_approval_status", "add_coins", "deduct_coins"]
+    actions = [
+        "approve_agents",
+        "reject_agents",
+        "reset_approval_status",
+        "add_coins",
+        "deduct_coins",
+    ]
     list_per_page = 25
     date_hierarchy = "created_at"
-    
+
     fieldsets = (
-        ("User Information", {
-            "fields": ("user",),
-            "classes": ("wide",),
-        }),
-        ("Application Document", {
-            "fields": ("id_document", "id_document_display"),
-            "classes": ("wide",),
-        }),
-        ("Status", {
-            "fields": ("is_approved", "status_summary", "approved_at", "rejected_at", "rejected_reason"),
-            "classes": ("wide",),
-        }),
-        ("Coins & Rewards", {
-            "fields": ("coins", "earnings"),
-            "classes": ("wide",),
-        }),
-        ("Bank Information", {
-            "fields": ("bank_name", "bank_account_number", "account_name"),
-            "classes": ("wide",),
-        }),
-        ("Timestamps", {
-            "fields": ("created_at", "updated_at"),
-            "classes": ("collapse",),
-        }),
+        (
+            "User Information",
+            {
+                "fields": ("user",),
+                "classes": ("wide",),
+            },
+        ),
+        (
+            "Application Document",
+            {
+                "fields": ("id_document", "id_document_display"),
+                "classes": ("wide",),
+            },
+        ),
+        (
+            "Status",
+            {
+                "fields": (
+                    "is_approved",
+                    "status_summary",
+                    "approved_at",
+                    "rejected_at",
+                    "rejected_reason",
+                ),
+                "classes": ("wide",),
+            },
+        ),
+        (
+            "Coins & Rewards",
+            {
+                "fields": ("coins", "earnings"),
+                "classes": ("wide",),
+            },
+        ),
+        (
+            "Bank Information",
+            {
+                "fields": ("bank_name", "bank_account_number", "account_name"),
+                "classes": ("wide",),
+            },
+        ),
+        (
+            "Timestamps",
+            {
+                "fields": ("created_at", "updated_at"),
+                "classes": ("collapse",),
+            },
+        ),
     )
 
     def id_document_preview(self, obj):
@@ -169,12 +206,12 @@ class AgentAdmin(admin.ModelAdmin):
             return format_html(
                 '<a href="{}" target="_blank">'
                 '<img src="{}" style="max-width: 60px; max-height: 60px; border-radius: 4px; border: 1px solid #ddd;" />'
-                '</a>',
+                "</a>",
                 obj.id_document.url,
-                obj.id_document.url
+                obj.id_document.url,
             )
         return format_html('<span style="color: #999;">No document</span>')
-    
+
     id_document_preview.short_description = "ID Document"
     id_document_preview.admin_order_field = "id_document"
 
@@ -187,10 +224,10 @@ class AgentAdmin(admin.ModelAdmin):
                 '</a><br><br><a href="{}" target="_blank" style="color: #417690; text-decoration: none;">📄 View Full Size</a>',
                 obj.id_document.url,
                 obj.id_document.url,
-                obj.id_document.url
+                obj.id_document.url,
             )
         return format_html('<span style="color: #999;">No document uploaded</span>')
-    
+
     id_document_display.short_description = "ID Document Preview"
 
     def user_info(self, obj):
@@ -198,18 +235,18 @@ class AgentAdmin(admin.ModelAdmin):
         name = f"{obj.user.first_name} {obj.user.last_name or ''}".strip()
         phone = obj.user.phone_number
         email = obj.user.email or "No email"
-        
+
         return format_html(
             '<div style="line-height: 1.6;">'
             '<strong style="font-size: 14px; color: #333;">{}</strong><br>'
             '<span style="color: #666;">📱 {}</span><br>'
             '<span style="color: #999; font-size: 12px;">✉️ {}</span>'
-            '</div>',
+            "</div>",
             name,
             phone,
-            email
+            email,
         )
-    
+
     user_info.short_description = "User Information"
     user_info.admin_order_field = "user__first_name"
 
@@ -226,24 +263,26 @@ class AgentAdmin(admin.ModelAdmin):
         else:
             color = "#dc3545"  # Red for low coins
             icon = "💸"
-        
+
         return format_html(
             '<div style="text-align: center;">'
             '<span style="font-size: 18px;">{}</span>'
             '<strong style="font-size: 16px; color: {}; margin-left: 5px;">{}</strong>'
-            '</div>',
+            "</div>",
             icon,
             color,
-            coins_formatted
+            coins_formatted,
         )
-    
+
     coins_display.short_description = "Coins"
     coins_display.admin_order_field = "coins"
 
     def earnings_display(self, obj):
         """Display earnings with icon and color coding"""
         earnings = obj.earnings
-        earnings_formatted = f"{earnings:,.2f}"  # Format with commas and 2 decimal places
+        earnings_formatted = (
+            f"{earnings:,.2f}"  # Format with commas and 2 decimal places
+        )
         if earnings >= 1000:
             color = "#28a745"  # Green for high earnings
             icon = "💵"
@@ -253,17 +292,17 @@ class AgentAdmin(admin.ModelAdmin):
         else:
             color = "#6c757d"  # Gray for low earnings
             icon = "💸"
-        
+
         return format_html(
             '<div style="text-align: center;">'
             '<span style="font-size: 18px;">{}</span>'
             '<strong style="font-size: 16px; color: {}; margin-left: 5px;">{} BIRR</strong>'
-            '</div>',
+            "</div>",
             icon,
             color,
-            earnings_formatted
+            earnings_formatted,
         )
-    
+
     earnings_display.short_description = "Earnings"
     earnings_display.admin_order_field = "earnings"
 
@@ -284,40 +323,44 @@ class AgentAdmin(admin.ModelAdmin):
             bg_color = "#fff3cd"
             text = "⏳ Pending"
             icon = "⏳"
-        
+
         return format_html(
             '<span style="'
-            'display: inline-block; '
-            'padding: 4px 12px; '
-            'border-radius: 12px; '
-            'background-color: {}; '
-            'color: {}; '
-            'font-weight: 600; '
-            'font-size: 12px; '
-            'border: 1px solid {};'
+            "display: inline-block; "
+            "padding: 4px 12px; "
+            "border-radius: 12px; "
+            "background-color: {}; "
+            "color: {}; "
+            "font-weight: 600; "
+            "font-size: 12px; "
+            "border: 1px solid {};"
             '">{} {}</span>',
             bg_color,
             badge_color,
             badge_color,
             icon,
-            text
+            text,
         )
-    
+
     status_badge.short_description = "Status"
     status_badge.admin_order_field = "is_approved"
 
     def status_summary(self, obj):
         """Display detailed status summary in detail view"""
         status_html = []
-        
+
         if obj.is_approved:
             status_html.append(
                 format_html(
                     '<div style="padding: 10px; background-color: #d4edda; border-left: 4px solid #28a745; margin-bottom: 10px; border-radius: 4px;">'
                     '<strong style="color: #28a745;">✅ Approved</strong><br>'
                     '<span style="color: #666; font-size: 12px;">Approved on: {}</span>'
-                    '</div>',
-                    obj.approved_at.strftime("%B %d, %Y at %I:%M %p") if obj.approved_at else "N/A"
+                    "</div>",
+                    (
+                        obj.approved_at.strftime("%B %d, %Y at %I:%M %p")
+                        if obj.approved_at
+                        else "N/A"
+                    ),
                 )
             )
         elif obj.rejected_at:
@@ -327,9 +370,13 @@ class AgentAdmin(admin.ModelAdmin):
                     '<strong style="color: #dc3545;">❌ Rejected</strong><br>'
                     '<span style="color: #666; font-size: 12px;">Rejected on: {}</span><br>'
                     '<span style="color: #666; font-size: 12px;">Reason: {}</span>'
-                    '</div>',
-                    obj.rejected_at.strftime("%B %d, %Y at %I:%M %p") if obj.rejected_at else "N/A",
-                    obj.rejected_reason or "No reason provided"
+                    "</div>",
+                    (
+                        obj.rejected_at.strftime("%B %d, %Y at %I:%M %p")
+                        if obj.rejected_at
+                        else "N/A"
+                    ),
+                    obj.rejected_reason or "No reason provided",
                 )
             )
         else:
@@ -338,13 +385,13 @@ class AgentAdmin(admin.ModelAdmin):
                     '<div style="padding: 10px; background-color: #fff3cd; border-left: 4px solid #ffc107; margin-bottom: 10px; border-radius: 4px;">'
                     '<strong style="color: #856404;">⏳ Pending Review</strong><br>'
                     '<span style="color: #666; font-size: 12px;">Application submitted on: {}</span>'
-                    '</div>',
-                    obj.created_at.strftime("%B %d, %Y at %I:%M %p")
+                    "</div>",
+                    obj.created_at.strftime("%B %d, %Y at %I:%M %p"),
                 )
             )
-        
+
         return format_html("".join(status_html))
-    
+
     status_summary.short_description = "Status Summary"
 
     def bank_info_summary(self, obj):
@@ -354,12 +401,14 @@ class AgentAdmin(admin.ModelAdmin):
                 '<div style="line-height: 1.5;">'
                 '<span style="color: #666; font-size: 12px;">🏦 {}</span><br>'
                 '<span style="color: #999; font-size: 11px;">Account: {}</span>'
-                '</div>',
+                "</div>",
                 obj.bank_name,
-                obj.account_name or "N/A"
+                obj.account_name or "N/A",
             )
-        return format_html('<span style="color: #999; font-size: 12px;">No bank info</span>')
-    
+        return format_html(
+            '<span style="color: #999; font-size: 12px;">No bank info</span>'
+        )
+
     bank_info_summary.short_description = "Bank Info"
     bank_info_summary.admin_order_field = "bank_name"
 
@@ -369,27 +418,25 @@ class AgentAdmin(admin.ModelAdmin):
             '<div style="line-height: 1.5;">'
             '<span style="color: #666; font-size: 12px;">📅 {}</span><br>'
             '<span style="color: #999; font-size: 11px;">{}</span>'
-            '</div>',
+            "</div>",
             obj.created_at.strftime("%b %d, %Y"),
-            obj.created_at.strftime("%I:%M %p")
+            obj.created_at.strftime("%I:%M %p"),
         )
-    
+
     created_at_formatted.short_description = "Created"
     created_at_formatted.admin_order_field = "created_at"
 
     def get_queryset(self, request):
         return super().get_queryset(request).select_related("user")
-    
+
     class Media:
-        css = {
-            'all': ('admin/css/agent_admin.css',)
-        }
-    
+        css = {"all": ("admin/css/agent_admin.css",)}
+
     empty_value_display = "—"
-    
+
     def get_list_display_links(self, request, list_display):
         """Make user_info clickable"""
-        return ['user_info']
+        return ["user_info"]
 
     def approve_agents(self, request, queryset):
         """Approve selected agents"""
@@ -444,7 +491,9 @@ class AgentAdmin(admin.ModelAdmin):
             f"{updated} agent(s) had their approval status reset.",
         )
 
-    reset_approval_status.short_description = "Reset approval status for selected agents"
+    reset_approval_status.short_description = (
+        "Reset approval status for selected agents"
+    )
 
     def add_coins(self, request, queryset):
         """Add coins to selected agents"""
@@ -527,7 +576,11 @@ class AgentRedemptionAdmin(admin.ModelAdmin):
     processed_by_name.admin_order_field = "processed_by__first_name"
 
     def get_queryset(self, request):
-        return super().get_queryset(request).select_related("agent", "agent__user", "processed_by")
+        return (
+            super()
+            .get_queryset(request)
+            .select_related("agent", "agent__user", "processed_by")
+        )
 
     def approve_redemptions(self, request, queryset):
         """Approve selected redemptions"""
@@ -539,7 +592,7 @@ class AgentRedemptionAdmin(admin.ModelAdmin):
                 agent = redemption.agent
                 agent.earnings += redemption.birr_amount
                 agent.save()
-                
+
                 redemption.status = "approved"
                 redemption.processed_by = request.user
                 redemption.processed_at = now
@@ -563,15 +616,15 @@ class AgentRedemptionAdmin(admin.ModelAdmin):
                     agent = redemption.agent
                     agent.earnings -= redemption.birr_amount
                     if agent.earnings < 0:
-                        agent.earnings = Decimal('0.00')
+                        agent.earnings = Decimal("0.00")
                     agent.save()
-                
+
                 # Return coins to agent if not already returned
                 if redemption.status == "pending":
                     agent = redemption.agent
                     agent.coins += redemption.coins_redeemed
                     agent.save()
-                
+
                 redemption.status = "rejected"
                 redemption.processed_by = request.user
                 redemption.processed_at = now
@@ -595,15 +648,15 @@ class AgentRedemptionAdmin(admin.ModelAdmin):
                 agent = redemption.agent
                 agent.earnings -= redemption.birr_amount
                 if agent.earnings < 0:
-                    agent.earnings = Decimal('0.00')
+                    agent.earnings = Decimal("0.00")
                 agent.save()
-            
+
             # Return coins if it was rejected
             if redemption.status == "rejected":
                 agent = redemption.agent
                 agent.coins += redemption.coins_redeemed
                 agent.save()
-            
+
             redemption.status = "pending"
             redemption.processed_by = None
             redemption.processed_at = None
@@ -614,4 +667,6 @@ class AgentRedemptionAdmin(admin.ModelAdmin):
             f"{updated} redemption(s) had their status reset to pending.",
         )
 
-    reset_redemption_status.short_description = "Reset status to pending for selected redemptions"
+    reset_redemption_status.short_description = (
+        "Reset status to pending for selected redemptions"
+    )

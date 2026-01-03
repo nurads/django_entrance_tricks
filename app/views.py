@@ -383,10 +383,10 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
 
         if exam_id:
             queryset = queryset.filter(exam_id=exam_id)
-            
+
         if self.request.user.is_authenticated and self.request.user.is_staff:
             queryset = queryset.all()
-            
+
         else:
             queryset = queryset.filter(
                 Q(exam__devices__device_id=device_id)
@@ -835,13 +835,15 @@ class CompetetionViewset(viewsets.ReadOnlyModelViewSet):
         ).exists()
 
         total_questions = sum(exam.questions.count() for exam in all_exams)
-        
-        total_score = sum(exam['score'] for exam in exams_list)
+
+        total_score = sum(exam["score"] for exam in exams_list)
 
         response_data = {
             "exams": exams_list,
             "total_score": total_score,
-            "average_score": total_score / total_questions if total_questions > 0 else 0,
+            "average_score": (
+                total_score / total_questions if total_questions > 0 else 0
+            ),
             "competition_name": competetion.name,
             "competition_id": competetion.id,
             "has_user_attempted": has_user_attempted,

@@ -1,11 +1,12 @@
+from decimal import Decimal
+
 from django.conf import settings
 from django.shortcuts import render
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated, IsAdminUser
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
-from decimal import Decimal
 
 from .models import Agent, AgentRedemption, Device
 from .serializers import (
@@ -136,7 +137,9 @@ class AgentViewset(viewsets.GenericViewSet):
 class AgentRedemptionViewset(viewsets.GenericViewSet):
     permission_classes = [IsAuthenticated]
     serializer_class = AgentRedemptionSerializer
-    queryset = AgentRedemption.objects.all().select_related("agent", "agent__user", "processed_by")
+    queryset = AgentRedemption.objects.all().select_related(
+        "agent", "agent__user", "processed_by"
+    )
 
     @action(
         detail=False,
@@ -163,9 +166,9 @@ class AgentRedemptionViewset(viewsets.GenericViewSet):
 
         # Redeem all available coins
         coins_redeemed = agent.coins
-        
+
         # Calculate birr_amount using COIN_TO_BIRR_RATE (value of 1 coin in birr)
-        coin_to_birr_rate = getattr(settings, 'COIN_TO_BIRR_RATE', 25)
+        coin_to_birr_rate = getattr(settings, "COIN_TO_BIRR_RATE", 25)
         birr_amount = Decimal(coins_redeemed) * Decimal(coin_to_birr_rate)
 
         # Create redemption

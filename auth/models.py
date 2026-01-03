@@ -78,8 +78,14 @@ class User(AbstractUser):
     USERNAME_FIELD = "phone_number"
     username = None
     is_phone_verified = models.BooleanField(default=False)
-    
-    registered_by = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="registered_users")
+
+    registered_by = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="registered_users",
+    )
 
     objects = UserManager()
 
@@ -88,10 +94,12 @@ class User(AbstractUser):
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+
 class Agent(models.Model):
-    def upload_to(self,filename):
+    def upload_to(self, filename):
         return f"user_documents/{filename}"
-    user= models.OneToOneField(User,on_delete=models.CASCADE,related_name="agent")
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="agent")
     id_document = models.ImageField(upload_to=upload_to)
     coins = models.IntegerField(default=0)
     earnings = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
@@ -110,7 +118,9 @@ class Agent(models.Model):
 
 
 class AgentRedemption(models.Model):
-    agent = models.ForeignKey(Agent, on_delete=models.CASCADE, related_name="redemptions")
+    agent = models.ForeignKey(
+        Agent, on_delete=models.CASCADE, related_name="redemptions"
+    )
     coins_redeemed = models.IntegerField()
     birr_amount = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.CharField(

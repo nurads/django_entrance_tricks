@@ -298,4 +298,3 @@ def invalidate_leaderboard_cache_on_score_update(sender, instance, **kwargs):
     """Invalidate leaderboard cache when scores are updated."""
     invalidate_cache_pattern(f"leaderboard:competition:{instance.competetion_id}")
     invalidate_cache_pattern(f"leaderboard:exam:{instance.exam_id}")
-
