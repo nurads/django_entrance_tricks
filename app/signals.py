@@ -20,6 +20,12 @@ from .models import (
     UserAnswer,
 )
 
+# Import Agent model from auth app
+try:
+    from auth.models import Agent
+except ImportError:
+    Agent = None
+
 payment_successful = Signal()
 
 
@@ -83,6 +89,22 @@ def handle_payment_approval(sender, user, package, amount, payment, **kwargs):
 
             # Invalidate package cache
             invalidate_cache_pattern("packages:")
+
+        # Award coins to agent if user was registered by an agent
+        if Agent and user.registered_by:
+            try:
+                agent = Agent.objects.filter(
+                    user=user.registered_by, is_approved=True
+                ).first()
+                if agent and package.invite_point > 0:
+                    # Award coins based on package's invite_point
+                    agent.coins += package.invite_point
+                    agent.save()
+                    print(
+                        f"Agent {agent.user.phone_number} awarded {package.invite_point} coins for user {user.phone_number}'s purchase of package '{package.name}'."
+                    )
+            except Exception as e:
+                print(f"Error awarding coins to agent: {str(e)}")
 
         print(
             f"User {user.phone_number} has been added to package '{package.name}' after payment approval."

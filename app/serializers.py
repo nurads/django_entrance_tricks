@@ -146,6 +146,7 @@ class PackageSerializer(serializers.ModelSerializer):
             "name",
             "price",
             "duration_days",
+            "invite_point",
             "description",
             "grade",
             "subjects",

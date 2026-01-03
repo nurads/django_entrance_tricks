@@ -78,6 +78,8 @@ class User(AbstractUser):
     USERNAME_FIELD = "phone_number"
     username = None
     is_phone_verified = models.BooleanField(default=False)
+    
+    registered_by = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="registered_users")
 
     objects = UserManager()
 
@@ -85,6 +87,58 @@ class User(AbstractUser):
 
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+class Agent(models.Model):
+    def upload_to(self,filename):
+        return f"user_documents/{filename}"
+    user= models.OneToOneField(User,on_delete=models.CASCADE,related_name="agent")
+    id_document = models.ImageField(upload_to=upload_to)
+    coins = models.IntegerField(default=0)
+    earnings = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    is_approved = models.BooleanField(default=False)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    rejected_at = models.DateTimeField(null=True, blank=True)
+    rejected_reason = models.TextField(null=True, blank=True)
+    bank_name = models.CharField(max_length=255, null=True, blank=True)
+    bank_account_number = models.CharField(max_length=255, null=True, blank=True)
+    account_name = models.CharField(max_length=255, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user.phone_number} - {self.id_document}"
+
+
+class AgentRedemption(models.Model):
+    agent = models.ForeignKey(Agent, on_delete=models.CASCADE, related_name="redemptions")
+    coins_redeemed = models.IntegerField()
+    birr_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    status = models.CharField(
+        max_length=20,
+        choices=[
+            ("pending", "Pending"),
+            ("approved", "Approved"),
+            ("rejected", "Rejected"),
+        ],
+        default="pending",
+    )
+    notes = models.TextField(null=True, blank=True)
+    processed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="processed_redemptions",
+    )
+    processed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.agent.user.phone_number} - {self.coins_redeemed} coins -> {self.birr_amount} BIRR"
 
 
 class Device(models.Model):

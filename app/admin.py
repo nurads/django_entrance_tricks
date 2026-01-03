@@ -345,6 +345,7 @@ class PackageAdmin(admin.ModelAdmin):
         "name",
         "price",
         "duration_days",
+        "invite_point",
         "is_active",
         "exams_count",
         "subjects_count",
@@ -352,7 +353,7 @@ class PackageAdmin(admin.ModelAdmin):
     )
     list_filter = ("is_active", "duration_days", "grade")
     search_fields = ("name", "description")
-    list_editable = ("is_active", "price")
+    list_editable = ("is_active", "price", "invite_point")
     filter_horizontal = ("exams", "subjects", "users", "devices")
     readonly_fields = ("users", "devices")
 

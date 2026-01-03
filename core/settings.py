@@ -92,7 +92,7 @@ DATABASES = {
         "CONN_MAX_AGE": None,
         "OPTIONS": parse_qs(postgres_url.query),
     },
-    "dev": {
+    "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
     },
@@ -138,6 +138,8 @@ MEDIA_ROOT = os.getenv("DJANGO_MEDIA_ROOT", "medias")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
+    
+    "COERCE_DECIMAL_TO_STRING": False,
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.BasicAuthentication",
         "rest_framework.authentication.SessionAuthentication",
@@ -236,3 +238,5 @@ ADMIN_INTERFACE = {
     "SHOW_FULL_RESULT_COUNT": True,
     "SHOW_RELATED_OBJECT_BADGES": True,
 }
+
+COIN_TO_BIRR_RATE=int(os.getenv("DJANGO_COIN_TO_BIRR_RATE", 25))
