@@ -92,7 +92,7 @@ DATABASES = {
         "CONN_MAX_AGE": None,
         "OPTIONS": parse_qs(postgres_url.query),
     },
-    "default": {
+    "dev": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
     },
@@ -239,3 +239,4 @@ ADMIN_INTERFACE = {
 }
 
 COIN_TO_BIRR_RATE = int(os.getenv("DJANGO_COIN_TO_BIRR_RATE", 25))
+MIN_REDEEM_COINS = int(os.getenv("DJANGO_MIN_REDEEM_COINS", 100))

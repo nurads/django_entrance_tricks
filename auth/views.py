@@ -164,6 +164,16 @@ class AgentRedemptionViewset(viewsets.GenericViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # Check minimum redemption coins requirement
+        min_redeem_coins = getattr(settings, "MIN_REDEEM_COINS", 100)
+        if agent.coins < min_redeem_coins:
+            return Response(
+                {
+                    "detail": f"Minimum {min_redeem_coins} coins required to redeem. You have {agent.coins} coins."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         # Redeem all available coins
         coins_redeemed = agent.coins
 
