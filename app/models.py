@@ -10,7 +10,7 @@ class Grade(models.Model):
         null=True,
         blank=True,
         choices=[
-            ("com.ethio_entrance_tricks.app", "Entrance Tricks"),
+            ("com.entrance_tricks.app", "Entrance Tricks"),
             ("com.freshman_tricks.app", "Freshman Tricks"),
             ("com.ministry_tricks.app", "Ministry Tricks"),
             ("com.remedial_tricks.app", "Remedial Tricks"),
