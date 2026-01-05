@@ -42,10 +42,10 @@ class ChoiceInline(admin.TabularInline):
 
 @admin.register(Grade)
 class GradeAdmin(admin.ModelAdmin):
-    list_display = ("name", "is_active", "subjects_count")
-    list_filter = ("is_active",)
-    search_fields = ("name",)
-    list_editable = ("is_active",)
+    list_display = ("name", "is_active", "app_package", "subjects_count")
+    list_filter = ("is_active", "app_package")
+    search_fields = ("name", "app_package")
+    list_editable = ("is_active", "app_package")
     actions = ["activate_grades", "deactivate_grades"]
     readonly_fields = ("users",)
 

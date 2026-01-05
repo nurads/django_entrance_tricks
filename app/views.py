@@ -140,12 +140,19 @@ class GradeViewset(viewsets.ReadOnlyModelViewSet):
     serializer_class = GradeSerializer
     pagination_class = None  # Disable pagination for simplicity
     filterset_fields = ["is_active"]
-    search_fields = ["name"]
+    search_fields = ["name", "app_package"]
     ordering_fields = ["name"]
     ordering = ["name"]
 
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        app_package = self.request.query_params.get("app_package")
+        if app_package:
+            queryset = queryset.filter(app_package=app_package)
+        return queryset.distinct()
 
 
 class SubjectViewset(viewsets.ReadOnlyModelViewSet):

@@ -5,6 +5,19 @@ from django.db import models
 
 # Create your models here.
 class Grade(models.Model):
+    app_package = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True,
+        choices=[
+            ("com.ethio_entrance_tricks.app", "Entrance Tricks"),
+            ("com.freshman_tricks.app", "Freshman Tricks"),
+            ("com.ministry_tricks.app", "Ministry Tricks"),
+            ("com.remedial_tricks.app", "Remedial Tricks"),
+            ("com.ethio_exit_exam.app", "Ethio Exit Exam"),
+            ("com.zemen_academy.app", "Zemen Academy"),
+        ],
+    )
     name = models.CharField(max_length=255)
     is_active = models.BooleanField(default=True)
     users = models.ManyToManyField("account.User", related_name="grades", blank=True)
