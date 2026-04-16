@@ -154,9 +154,7 @@ CSRF_TRUSTED_ORIGINS = [
     "https://entrancetricks.com",
     "https://www.entrancetricks.com",
     "https://api.entrancetricks.com",
-    "https://www.api.entrancetricks.com",
     "https://admin.entrancetricks.com",
-    "https://www.admin.entrancetricks.com",
     "http://localhost:8000",
     *os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:3000").split(","),
 ]

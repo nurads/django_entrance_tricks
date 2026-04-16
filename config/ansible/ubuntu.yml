@@ -7,7 +7,7 @@
       ansible.builtin.apt:
         upgrade: yes
 
-    - name: Install Nginx and python
+    - name: Install Nginx, python and certbot
       become: true
       tags: [installation]
       ansible.builtin.apt:
@@ -15,6 +15,7 @@
           - nginx
           - python3-dev
           - python3-venv
+          - certbot
 
     - name: Add deploy user to www-data for nginx socket access
       become: true
@@ -33,11 +34,13 @@
         name: git@github.com:nurads/django_entrance_tricks.git
         dest: app
         force: yes
+
     - name: Setup Environment for Django App
       tags: [installation, update]
       ansible.builtin.shell:
         chdir: ~/app
         cmd: python3 -m venv env
+
     - name: Install Pip requirements
       tags: [installation, update]
       ansible.builtin.pip:
@@ -45,11 +48,14 @@
         requirements: ~/app/requirements.txt
 
     - name: Create log directory
+      become: true
       tags: [installation]
       ansible.builtin.file:
         path: /var/log/gunicorn
         state: directory
-        mode: '0755'
+        mode: "0755"
+        owner: "{{ ansible_user }}"
+        group: www-data
 
     - name: Setup unix socket
       become: true
@@ -58,15 +64,17 @@
         force: true
         src: ../app.socket
         dest: /etc/systemd/system/app.socket
+
     - name: Setup Service
       become: true
-      tags: [installation,service]
+      tags: [installation, service]
       ansible.builtin.copy:
         force: true
         src: ../app.service
         dest: /etc/systemd/system/app.service
+
     - name: Copy Environmental Variables
-      tags: [installation,update]
+      tags: [installation, update]
       copy:
         dest: ~/app/
         force: true
@@ -74,28 +82,44 @@
 
     - name: Enable app Service
       become: true
-      tags: [restart,update]
+      tags: [restart, update]
       ansible.builtin.systemd_service:
         name: app
         state: reloaded
         enabled: true
         daemon_reload: true
 
+    # ── SSL certificates via certbot ────────────────────────────────────────
+    # nginx must not be occupying port 80 during standalone challenge.
+    # "failed_when: false" keeps the play going if nginx wasn't running yet.
+    - name: Stop nginx before certificate issuance
+      become: true
+      tags: [installation, ssl]
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: stopped
+      failed_when: false
 
-    - name: Upload ssl certificate
+    - name: Obtain SSL certificates via certbot (standalone)
       become: true
-      tags: [installation]
-      ansible.builtin.copy:
-        force: true
-        src: ../api.entrancetricks.com.crt
-        dest: /etc/ssl/certs/api.entrancetricks.com.crt
-    - name: Upload ssl certificate private key
+      tags: [installation, ssl]
+      ansible.builtin.command:
+        cmd: >-
+          certbot certonly --standalone --non-interactive --agree-tos
+          -m nuradhussen082@gmail.com
+          -d api.entrancetricks.com
+          -d admin.entrancetricks.com
+          -d entrancetricks.com -d www.entrancetricks.com
+        creates: /etc/letsencrypt/live/api.entrancetricks.com/fullchain.pem
+
+    - name: Enable certbot auto-renewal timer
       become: true
-      tags: [installation]
-      ansible.builtin.copy:
-        force: true
-        src: ../api.entrancetricks.com.pem
-        dest: /etc/ssl/certs/api.entrancetricks.com.pem
+      tags: [installation, ssl]
+      ansible.builtin.systemd_service:
+        name: certbot.timer
+        state: started
+        enabled: true
+    # ────────────────────────────────────────────────────────────────────────
 
     - name: Upload nginx conf
       become: true
@@ -105,13 +129,15 @@
         src: ../nginx.conf
         dest: /etc/nginx/conf.d/app.conf
 
-    - name: Enable Nginx Services on Boot
-      tags: [restart]
+    - name: Enable Nginx on Boot and restart
+      become: true
+      tags: [installation, restart]
       ansible.builtin.systemd_service:
         name: nginx
         enabled: true
-        state: reloaded
-    - name: Enable app Service
+        state: restarted
+
+    - name: Reload app Service
       become: true
       tags: [restart]
       ansible.builtin.systemd_service:
