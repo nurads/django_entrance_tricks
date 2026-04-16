@@ -13,9 +13,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", get_random_secret_key())
 DEBUG = os.getenv("DJANGO_DEBUG", False) == "True"
 
-# ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost").split(",")
-
-ALLOWED_HOSTS = ["*"]
+_allowed_hosts_raw = os.getenv("DJANGO_ALLOWED_HOSTS", "*").strip()
+if not _allowed_hosts_raw or _allowed_hosts_raw == "*":
+    ALLOWED_HOSTS = ["*"]
+else:
+    ALLOWED_HOSTS = [h.strip() for h in _allowed_hosts_raw.split(",") if h.strip()]
 
 # Application definition
 
@@ -153,6 +155,8 @@ CSRF_TRUSTED_ORIGINS = [
     "https://www.entrancetricks.com",
     "https://api.entrancetricks.com",
     "https://www.api.entrancetricks.com",
+    "https://admin.entrancetricks.com",
+    "https://www.admin.entrancetricks.com",
     "http://localhost:8000",
     *os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:3000").split(","),
 ]

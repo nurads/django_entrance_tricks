@@ -6,12 +6,11 @@ After=network.target
 [Service]
 Type=exec
 
-User=root
+User=ubuntu
 Group=www-data
 
-RuntimeDirectory=/root/app
-WorkingDirectory=/root/app
-ExecStart=/root/app/env/bin/gunicorn core.asgi:app -c config/gunicorn.conf.py
+WorkingDirectory=/home/ubuntu/app
+ExecStart=/home/ubuntu/app/env/bin/gunicorn core.asgi:app -c config/gunicorn.conf.py
 ExecReload=/bin/kill -s HUP $MAINPID
 KillMode=mixed
 TimeoutStopSec=5

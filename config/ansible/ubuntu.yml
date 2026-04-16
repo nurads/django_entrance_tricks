@@ -16,6 +16,14 @@
           - python3-dev
           - python3-venv
 
+    - name: Add deploy user to www-data for nginx socket access
+      become: true
+      tags: [installation]
+      ansible.builtin.user:
+        name: "{{ ansible_user }}"
+        groups: www-data
+        append: true
+
     - name: Getting code base
       tags: [installation, update]
       ansible.builtin.git:

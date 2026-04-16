@@ -3,6 +3,9 @@ Description=app socket
 
 [Socket]
 ListenStream=/run/app.sock
+SocketUser=ubuntu
+SocketGroup=www-data
+SocketMode=0660
 
 [Install]
 WantedBy=sockets.target
