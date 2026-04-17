@@ -1,7 +1,8 @@
 import os
 from datetime import timedelta
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from typing import Any
+from urllib.parse import parse_qsl, urlparse
 
 from django.core.management.utils import get_random_secret_key
 from dotenv import load_dotenv
@@ -81,7 +82,10 @@ ASGI_APPLICATION = "core.asgi.app"
 BOT_TOKEN = os.getenv("DJANGO_BOT_TOKEN")
 BOT_WEBHOOK_URL = os.getenv("DJANGO_BOT_WEBHOOK_URL")
 
-postgres_url = urlparse(os.getenv("DJANGO_POSTGRES_URL", None))
+postgres_url = urlparse(os.getenv("DJANGO_POSTGRES_URL") or "")
+
+_pg_options: dict[str, Any] = dict(parse_qsl(postgres_url.query))
+_pg_options.setdefault("connect_timeout", "5")
 
 DATABASES = {
     "default": {
@@ -91,8 +95,11 @@ DATABASES = {
         "PASSWORD": postgres_url.password,
         "HOST": postgres_url.hostname,
         "PORT": postgres_url.port,
-        "CONN_MAX_AGE": None,
-        "OPTIONS": parse_qs(postgres_url.query),
+        # PgBouncer transaction pool: no persistent Django ↔ pooler sessions.
+        "CONN_MAX_AGE": 0,
+        "CONN_HEALTH_CHECKS": False,
+        "DISABLE_SERVER_SIDE_CURSORS": True,
+        "OPTIONS": _pg_options,
     },
     "dev": {
         "ENGINE": "django.db.backends.sqlite3",

@@ -4,3 +4,19 @@ myhosts:
       ansible_host: 176.100.37.163
   vars:
     ansible_user: ubuntu
+
+    # PgBouncer → backend PostgreSQL.
+    # For local Postgres (same server) use localhost / 127.0.0.1.
+    # For RDS or an external host, set the endpoint here and set
+    # pgbouncer_server_tls_sslmode: require below.
+    pgbouncer_db_host: "localhost"
+    pgbouncer_db_port: 5432
+
+    # Auth credentials — must match the PostgreSQL role and DJANGO_POSTGRES_URL password.
+    # Override sensitive values with Ansible Vault or --extra-vars to avoid committing secrets.
+    pgbouncer_db_user: "postgres"
+    pgbouncer_db_password: "Tricks123!"
+
+    # TLS mode for PgBouncer → Postgres connection.
+    # disable: local Postgres (default). require: RDS or TLS-enforced Postgres.
+    pgbouncer_server_tls_sslmode: "disable"

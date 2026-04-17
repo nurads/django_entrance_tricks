@@ -1,0 +1,119 @@
+##############################################################################
+# deploy.yml — Routine deployment (code pull, deps, migrations, PgBouncer, app reload)
+#
+# Run from config/ansible:
+#   ansible-playbook deploy.yml
+#   ansible-playbook deploy.yml --tags migrate
+#   ansible-playbook deploy.yml --tags collectstatic
+#   ansible-playbook deploy.yml --tags pgbouncer
+#   ansible-playbook deploy.yml --tags nginx
+#   ansible-playbook deploy.yml --tags restart
+#
+# Available tags: migrate, collectstatic, pgbouncer, nginx, restart
+##############################################################################
+- name: Deploy application update
+  hosts: main
+  tasks:
+    - name: Pull latest code
+      ansible.builtin.git:
+        accept_hostkey: true
+        clone: yes
+        update: yes
+        name: git@github.com:nurads/django_entrance_tricks.git
+        dest: ~/app
+        force: yes
+
+    - name: Sync .env file
+      ansible.builtin.copy:
+        dest: ~/app/
+        force: true
+        src: ../.env
+
+    - name: Install / update Python dependencies
+      ansible.builtin.pip:
+        virtualenv: ~/app/env
+        requirements: ~/app/requirements.txt
+
+    - name: Run Django migrations
+      tags: [migrate]
+      ansible.builtin.shell:
+        chdir: ~/app
+        cmd: ~/app/env/bin/python manage.py migrate --noinput
+
+    - name: Collect static files
+      tags: [collectstatic]
+      ansible.builtin.shell:
+        chdir: ~/app
+        cmd: ~/app/env/bin/python manage.py collectstatic --noinput
+
+    ##########################################################################
+    # PgBouncer config sync
+    ##########################################################################
+    - name: Sync pgbouncer.ini
+      become: true
+      tags: [pgbouncer]
+      ansible.builtin.template:
+        src: ../pgbouncer.ini.j2
+        dest: /etc/pgbouncer/pgbouncer.ini
+        owner: postgres
+        group: postgres
+        mode: "0640"
+      register: pgbouncer_ini
+
+    - name: Sync PgBouncer userlist
+      become: true
+      tags: [pgbouncer]
+      ansible.builtin.template:
+        src: ../userlist.txt.j2
+        dest: /etc/pgbouncer/userlist.txt
+        owner: postgres
+        group: postgres
+        mode: "0640"
+      register: pgbouncer_userlist
+
+    - name: Reload PgBouncer if config changed
+      become: true
+      tags: [pgbouncer]
+      ansible.builtin.systemd_service:
+        name: pgbouncer
+        state: reloaded
+      when: pgbouncer_ini.changed or pgbouncer_userlist.changed
+
+    ##########################################################################
+    # Nginx
+    ##########################################################################
+    - name: Upload nginx conf
+      become: true
+      tags: [nginx]
+      ansible.builtin.copy:
+        force: true
+        src: ../nginx.conf
+        dest: /etc/nginx/conf.d/app.conf
+      register: nginx_conf
+
+    - name: Test nginx configuration
+      become: true
+      tags: [nginx]
+      ansible.builtin.command:
+        cmd: nginx -t
+      register: nginx_test
+      failed_when: false
+
+    - name: Reload nginx if config changed and test passed
+      become: true
+      tags: [nginx]
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: reloaded
+      when: nginx_conf.changed and nginx_test.rc == 0
+
+    ##########################################################################
+    # Application
+    ##########################################################################
+    - name: Reload app service
+      become: true
+      tags: [restart]
+      ansible.builtin.systemd_service:
+        name: app
+        state: reloaded
+        daemon_reload: true
