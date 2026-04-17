@@ -27,10 +27,13 @@ export ANSIBLE_CONFIG="$ANSIBLE_DIR/ansible.cfg"
 
 if [[ -n "$TAGS" ]]; then
   echo "==> Deploying — tags: $TAGS"
-  ansible-playbook -i "$ANSIBLE_DIR/in.yml" "$ANSIBLE_DIR/deploy.yml" --tags "$TAGS"
+  ansible-playbook -i "$ANSIBLE_DIR/in.yml" "$ANSIBLE_DIR/deploy.yml" \
+    --ask-pass --ask-become-pass \
+    --tags "$TAGS"
 else
   echo "==> Full deploy"
-  ansible-playbook -i "$ANSIBLE_DIR/in.yml" "$ANSIBLE_DIR/deploy.yml"
+  ansible-playbook -i "$ANSIBLE_DIR/in.yml" "$ANSIBLE_DIR/deploy.yml" \
+    --ask-pass --ask-become-pass
 fi
 
 echo "==> Deployment finished."

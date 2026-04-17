@@ -34,21 +34,27 @@
         virtualenv: ~/app/env
         requirements: ~/app/requirements.txt
 
-    - name: Run Django migrations
-      tags: [migrate]
-      ansible.builtin.shell:
-        chdir: ~/app
-        cmd: ~/app/env/bin/python manage.py migrate --noinput
-
-    - name: Collect static files
-      tags: [collectstatic]
-      ansible.builtin.shell:
-        chdir: ~/app
-        cmd: ~/app/env/bin/python manage.py collectstatic --noinput
-
     ##########################################################################
-    # PgBouncer config sync
+    # PgBouncer — must be up before migrations run
     ##########################################################################
+    - name: Install PgBouncer
+      become: true
+      tags: [pgbouncer]
+      ansible.builtin.apt:
+        name: pgbouncer
+        state: present
+        update_cache: yes
+
+    - name: Ensure PgBouncer log file exists
+      become: true
+      tags: [pgbouncer]
+      ansible.builtin.file:
+        path: /var/log/postgresql/pgbouncer.log
+        state: touch
+        owner: postgres
+        group: postgres
+        mode: "0640"
+
     - name: Sync pgbouncer.ini
       become: true
       tags: [pgbouncer]
@@ -71,6 +77,15 @@
         mode: "0640"
       register: pgbouncer_userlist
 
+    - name: Ensure PgBouncer is started and enabled
+      become: true
+      tags: [pgbouncer]
+      ansible.builtin.systemd_service:
+        name: pgbouncer
+        state: started
+        enabled: true
+        daemon_reload: true
+
     - name: Reload PgBouncer if config changed
       become: true
       tags: [pgbouncer]
@@ -78,6 +93,21 @@
         name: pgbouncer
         state: reloaded
       when: pgbouncer_ini.changed or pgbouncer_userlist.changed
+
+    ##########################################################################
+    # Database
+    ##########################################################################
+    - name: Run Django migrations
+      tags: [migrate]
+      ansible.builtin.shell:
+        chdir: ~/app
+        cmd: ~/app/env/bin/python manage.py migrate --noinput
+
+    - name: Collect static files
+      tags: [collectstatic]
+      ansible.builtin.shell:
+        chdir: ~/app
+        cmd: ~/app/env/bin/python manage.py collectstatic --noinput
 
     ##########################################################################
     # Nginx

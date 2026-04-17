@@ -141,6 +141,39 @@ STATIC_ROOT = os.getenv("DJANGO_STATIC_ROOT", "static")
 MEDIA_URL = os.getenv("DJANGO_MEDIA_URL", "media/")
 MEDIA_ROOT = os.getenv("DJANGO_MEDIA_ROOT", "medias")
 
+# Media storage — BunnyCDN Edge Storage when DJANGO_BUNNY_STORAGE_ZONE is set,
+# local FileSystemStorage otherwise (dev / Docker without CDN).
+#
+# Required env vars for BunnyCDN:
+#   DJANGO_BUNNY_STORAGE_ZONE  — storage zone name (shown as FTP username)
+#   DJANGO_BUNNY_API_KEY       — storage zone FTP/API password
+#   DJANGO_BUNNY_BASE_URL      — pull-zone CDN URL, e.g. https://entrance-tricks.b-cdn.net/
+#
+# Optional:
+#   DJANGO_BUNNY_REGION        — de | ny | la | sg | se | br | jh | syd  (default: de)
+_bunny_zone = os.getenv("DJANGO_BUNNY_STORAGE_ZONE")
+
+STORAGES = {
+    "default": (
+        {
+            "BACKEND": "core.bunny_storage.BunnyStorage",
+            "OPTIONS": {
+                "storage_zone": _bunny_zone,
+                "api_key": os.getenv("DJANGO_BUNNY_API_KEY"),
+                "region": os.getenv("DJANGO_BUNNY_REGION", "de"),
+                "base_url": os.getenv("DJANGO_BUNNY_BASE_URL", MEDIA_URL),
+            },
+        }
+        if _bunny_zone
+        else {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        }
+    ),
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 

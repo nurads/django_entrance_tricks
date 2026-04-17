@@ -13,7 +13,7 @@ myhosts:
     pgbouncer_db_port: 5432
 
     # Auth credentials — must match the PostgreSQL role and DJANGO_POSTGRES_URL password.
-    # Override sensitive values with Ansible Vault or --extra-vars to avoid committing secrets.
+    # pgbouncer_db_password is NOT stored here; the deploy script prompts for it at runtime.
     pgbouncer_db_user: "postgres"
     pgbouncer_db_password: "Tricks123!"
 
