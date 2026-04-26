@@ -592,7 +592,7 @@ class VideoViewset(viewsets.ReadOnlyModelViewSet):
             | Q(subject__is_free=True)
             | Q(chapter__chapter_number=1)
         )
-        return queryset
+        return queryset.distinct()
 
     @extend_schema(
         summary="Get videos by device",
