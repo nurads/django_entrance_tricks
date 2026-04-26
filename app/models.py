@@ -11,6 +11,7 @@ class Grade(models.Model):
         blank=True,
         choices=[
             ("com.entrance_tricks.app", "Entrance Tricks"),
+            ("com.vector_academy.app", "Vector Academy"),
             ("com.ethio_entrance_tricks.app", "Ethio Entrance Tricks"),
             ("com.freshman_tricks.app", "Freshman Tricks"),
             ("com.ministry_tricks.app", "Ministry Tricks"),
