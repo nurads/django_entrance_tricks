@@ -41,7 +41,9 @@ _REGION_HOSTS = {
 class BunnyStorage(Storage):
     """Django storage backend for BunnyCDN Edge Storage (HTTP API)."""
 
-    def __init__(self, storage_zone: str, api_key: str, region: str = "de", base_url: str = ""):
+    def __init__(
+        self, storage_zone: str, api_key: str, region: str = "de", base_url: str = ""
+    ):
         if not storage_zone or not api_key:
             raise ImproperlyConfigured(
                 "BunnyStorage requires DJANGO_BUNNY_STORAGE_ZONE and DJANGO_BUNNY_API_KEY."
@@ -89,7 +91,9 @@ class BunnyStorage(Storage):
         return ContentFile(resp.content, name=name)
 
     def delete(self, name: str) -> None:
-        resp = requests.delete(self._endpoint(name), headers=self._headers(), timeout=30)
+        resp = requests.delete(
+            self._endpoint(name), headers=self._headers(), timeout=30
+        )
         if resp.status_code not in (200, 404):
             resp.raise_for_status()
 

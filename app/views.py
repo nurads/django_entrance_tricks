@@ -150,8 +150,13 @@ class GradeViewset(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         queryset = super().get_queryset()
         app_package = self.request.query_params.get("app_package")
+
         if app_package:
-            queryset = queryset.filter(app_package=app_package)
+            if app_package.lower() == "com.entrancetricks.app":
+                queryset = queryset.filter(Q(app_package="com.vector_academy.app"))
+            else:
+                queryset = queryset.filter(app_package=app_package)
+
         return queryset.distinct()
 
 

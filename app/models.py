@@ -16,6 +16,7 @@ class Grade(models.Model):
             ("com.remedial_tricks.app", "Remedial Tricks"),
             ("com.ethio_exit_exam.app", "Ethio Exit Exam"),
             ("com.zemen_academy.app", "Zemen Academy"),
+            ("com.vector_academy.app", "Vector Academy"),
         ],
     )
     name = models.CharField(max_length=255)
