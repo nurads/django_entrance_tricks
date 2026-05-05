@@ -115,11 +115,15 @@ class ExamSerializer(serializers.ModelSerializer):
 
         if obj.exam_type == "quiz":
             subject = obj.subject
+            is_first_chapter_preview = (
+                obj.chapter is not None and obj.chapter.chapter_number == 1
+            )
 
             return not (
                 subject.is_free
                 | obj.is_free
                 | subject.devices.filter(device_id=device_id).exists()
+                | is_first_chapter_preview
             )
 
         return not (obj.devices.filter(device_id=device_id).exists() | obj.is_free)
@@ -309,8 +313,14 @@ class NoteReadSerializer(serializers.ModelSerializer):
         if not subject:
             return True
 
+        is_first_chapter_preview = (
+            obj.chapter is not None and obj.chapter.chapter_number == 1
+        )
+
         return not (
-            subject.devices.filter(device_id=device_id).exists() or subject.is_free
+            subject.devices.filter(device_id=device_id).exists()
+            or subject.is_free
+            or is_first_chapter_preview
         )
 
 
@@ -333,8 +343,13 @@ class VideoReadSerializer(serializers.ModelSerializer):
         if not subject:
             return None
 
+        is_first_chapter_preview = (
+            obj.chapter is not None and obj.chapter.chapter_number == 1
+        )
+
         if not (
             subject.devices.filter(device_id=device_id).exists() or subject.is_free
+            or is_first_chapter_preview
         ):
             return None
 
@@ -353,8 +368,14 @@ class VideoReadSerializer(serializers.ModelSerializer):
         if not subject:
             return True
 
+        is_first_chapter_preview = (
+            obj.chapter is not None and obj.chapter.chapter_number == 1
+        )
+
         return not (
-            subject.devices.filter(device_id=device_id).exists() or subject.is_free
+            subject.devices.filter(device_id=device_id).exists()
+            or subject.is_free
+            or is_first_chapter_preview
         )
 
     class Meta:

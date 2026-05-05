@@ -264,6 +264,7 @@ class ExamViewset(viewsets.ReadOnlyModelViewSet):
             queryset = queryset.filter(
                 Q(subject__devices__device_id=device_id, exam_type="quiz")
                 | Q(subject__is_free=True, exam_type="quiz")
+                | Q(chapter__chapter_number=1, exam_type="quiz")
                 | Q(devices__device_id=device_id)
                 | Q(is_free=True)
             )
@@ -405,6 +406,7 @@ class QuestionViewset(viewsets.ReadOnlyModelViewSet):
                 | Q(exam__is_free=True)
                 | Q(exam__subject__devices__device_id=device_id, exam__exam_type="quiz")
                 | Q(exam__subject__is_free=True, exam__exam_type="quiz")
+                | Q(exam__chapter__chapter_number=1, exam__exam_type="quiz")
                 | Q(exam__mode_type="exam_mode")
                 | Q(exam__mode_type="both")
             )
@@ -536,7 +538,9 @@ class NoteViewset(viewsets.ReadOnlyModelViewSet):
             queryset = queryset.filter(grades__in=[grade_id])
 
         queryset = queryset.filter(
-            Q(subject__devices__device_id=device_id) | Q(subject__is_free=True)
+            Q(subject__devices__device_id=device_id)
+            | Q(subject__is_free=True)
+            | Q(chapter__chapter_number=1)
         )
         return queryset.distinct()
 
@@ -589,9 +593,11 @@ class VideoViewset(viewsets.ReadOnlyModelViewSet):
             queryset = queryset.filter(subject__grades__in=[grade_id])
 
         queryset = queryset.filter(
-            Q(subject__devices__device_id=device_id) | Q(subject__is_free=True)
+            Q(subject__devices__device_id=device_id)
+            | Q(subject__is_free=True)
+            | Q(chapter__chapter_number=1)
         )
-        return queryset
+        return queryset.distinct()
 
     @extend_schema(
         summary="Get videos by device",
